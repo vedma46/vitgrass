@@ -153,6 +153,17 @@ html, body {
 #coins-counter { width: 96px; }
 #gems-counter { width: 84px; }
 
+/* Narrow screens: shrink badges & digits so the settings gear always fits */
+@media (max-width: 440px) {
+  #touch-counter { width: 100px; }
+  #coins-counter { width: 74px; }
+  #gems-counter { width: 62px; }
+  .counter-badge { padding: 5px 6px; gap: 4px; }
+  .badge-num { font-size: 10px; }
+}
+
+.header-actions { flex-shrink: 0; }
+
 .coins-badge {
   border-color: #8a6f30;
 }
