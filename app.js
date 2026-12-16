@@ -688,9 +688,9 @@ class TouchGrassApp {
     });
 
     // Squeezer exchange handlers
-    document.getElementById('squeeze-100-btn')?.addEventListener('click', () => this.exchangePoints(300, 10));
-    document.getElementById('squeeze-500-btn')?.addEventListener('click', () => this.exchangePoints(1500, 60));
-    document.getElementById('squeeze-2000-btn')?.addEventListener('click', () => this.exchangePoints(6000, 320));
+    document.getElementById('squeeze-100-btn')?.addEventListener('click', () => this.exchangePoints(100000, 10));
+    document.getElementById('squeeze-500-btn')?.addEventListener('click', () => this.exchangePoints(500000, 60));
+    document.getElementById('squeeze-2000-btn')?.addEventListener('click', () => this.exchangePoints(2000000, 320));
 
     // Telegram Stars Diamonds Pack purchases (муляж: щёлкают и дёргаются, но не начисляют)
     document.getElementById('buy-stars-50-btn')?.addEventListener('click', (e) => this.jiggleStarsButton(e.currentTarget));
@@ -768,7 +768,7 @@ class TouchGrassApp {
         name: 'Утренняя роса',
         desc: 'Капли росы дают +30% очков за каждое касание',
         maxLevel: 10,
-        baseCost: 60,
+        baseCost: 500,
         costMult: 2.2
       },
       {
@@ -776,7 +776,7 @@ class TouchGrassApp {
         name: 'Летний ветерок',
         desc: 'Авто-колыхание травы приносит пассивный доход очков/сек',
         maxLevel: 10,
-        baseCost: 90,
+        baseCost: 750,
         costMult: 2.3
       },
       {
@@ -784,7 +784,7 @@ class TouchGrassApp {
         name: 'Золотые ростки',
         desc: 'Золотые травинки дают x12 очков; +6% шанс за уровень',
         maxLevel: 6,
-        baseCost: 160,
+        baseCost: 1200,
         costMult: 2.5
       },
       {
@@ -792,7 +792,7 @@ class TouchGrassApp {
         name: 'Клевер удачи',
         desc: '+15% шанс 4-листного клевера с супер-бонусом очков',
         maxLevel: 6,
-        baseCost: 240,
+        baseCost: 1800,
         costMult: 2.4
       }
     ];

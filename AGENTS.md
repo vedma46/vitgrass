@@ -10,18 +10,18 @@
 - **Points (Очки травы 🌿)**:
   - Earned by physically touching / stroking wheatgrass blades (~0.12 очка за травинку за свайп; золотые x10).
   - Used directly to purchase **Живой интерфейс (Living Shimmering UI)** skins.
-  - Can be exchanged in the Shop into **Монеты (Coins 🪙)** via the Vitgrass Squeezer (Соковыжималка):
-    - Малый шот: 300 🌿 → 10 🪙 (30:1)
-    - Бокал фреша: 1,500 🌿 → 60 🪙 (25:1)
-    - Фермерский кувшин: 6,000 🌿 → 320 🪙 (~19:1)
+  - Can be exchanged in the Shop into **Монеты (Coins 🪙)** via the Vitgrass Squeezer (Соковыжималка) — курс намеренно жестокий (10,000:1 и круче):
+    - Малый шот: 100,000 🌿 → 10 🪙
+    - Бокал фреша: 500,000 🌿 → 60 🪙
+    - Фермерский кувшин: 2,000,000 🌿 → 320 🪙
 - **Coins (Монеты 🪙)**:
   - Earned via exchanging Points into freshly squeezed Vitgrass juice & coins.
   - Tray skins cost coins: Подсолнух 150, Пшеница 400, Брокколи 900, Люцерна 1600, **Фиолетовый редис 2800** (корона коллекции — самый дорогой, потому что самый красивый).
   - Used to purchase gameplay upgrades (монеты, цена растёт за уровень, прогрессия долгая и дорогая):
-    1. *Утренняя роса (Morning Dew)*: +30% очков за касание. 60🪙 ×2.2, 10 ур.
-    2. *Летний ветерок (Gentle Breeze)*: пассивный доход очков. 90🪙 ×2.3, 10 ур.
-    3. *Золотые ростки (Golden Sprouts)*: золотые травинки x12 очков, +6% шанс/ур. 160🪙 ×2.5, 6 ур.
-    4. *Клевер удачи (Lucky Clovers)*: +15% шанс 4-листного клевера/ур (cap 95%). 240🪙 ×2.4, 6 ур.
+    1. *Утренняя роса (Morning Dew)*: +30% очков за касание. 500🪙 ×2.2, 10 ур.
+    2. *Летний ветерок (Gentle Breeze)*: пассивный доход очков. 750🪙 ×2.3, 10 ур.
+    3. *Золотые ростки (Golden Sprouts)*: золотые травинки x12 очков, +6% шанс/ур. 1200🪙 ×2.5, 6 ур.
+    4. *Клевер удачи (Lucky Clovers)*: +15% шанс 4-листного клевера/ур (cap 95%). 1800🪙 ×2.4, 6 ур.
 - **Diamonds (Алмазы 💎 за Telegram Stars ⭐)**:
   - Premium in-app currency for Telegram Mini App. Пока МУЛЯЖ: кнопки паков не начисляют алмазы, только щёлкают и показывают тост «СКОРО В TELEGRAM STARS...».
   - Packs in Shop: 50 💎 for 25 ⭐, 250 💎 for 100 ⭐, 1000 💎 for 350 ⭐.
