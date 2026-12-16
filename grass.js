@@ -254,11 +254,11 @@ class PixelWheatgrassTray {
       else if (rootY < this.trayTop + rimW + 8) baseAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.1;
       else if (rootY > this.trayBottom - rimW - 8) baseAngle = Math.PI / 2 + (Math.random() - 0.5) * 1.1;
 
-      // Microgreen morphology
+      // Microgreen morphology - soft, elastic, succulent spring physics
       const isSunflower = (this.traySkin === 'sunflower');
       const baseLen = isSunflower ? (9 + Math.random() * 8) : (7 + Math.random() * 8);
-      const stiffness = 0.055 + Math.random() * 0.03;
-      const damping = 0.86 + Math.random() * 0.04;
+      const stiffness = 0.042 + Math.random() * 0.022; // Softer natural return spring
+      const damping = 0.915 + Math.random() * 0.025;   // High fluidity and velvety decay (feels like 120Hz ProMotion)
       const isGold = this.hasGoldenSprouts && Math.random() < 0.08;
 
       // Sunflower seed shell stuck on top (14% chance on sunflower microgreens)
@@ -332,9 +332,11 @@ class PixelWheatgrassTray {
     }
 
     const speed = Math.hypot(vx, vy);
-    if (speed < 0.4) return;
+    if (speed < 0.2) return;
 
-    const radius = 28;
+    // Smooth physics: cap extreme mouse flicks to avoid jarring wood-like snapping
+    const effectiveSpeed = Math.min(7.5, speed);
+    const radius = 30;
     const radiusSq = radius * radius;
     let touchedCount = 0;
     let earnedPoints = 0;
@@ -354,12 +356,14 @@ class PixelWheatgrassTray {
 
           if (distSq < radiusSq) {
             const dist = Math.sqrt(distSq) || 1;
-            const factor = (1 - dist / radius);
+            const linearFactor = (1 - dist / radius);
+            // Smooth quadratic bell curve for soft organic velvet feel
+            const factor = linearFactor * linearFactor;
 
-            const pushAwayX = (dx / dist) * (speed * 0.35 + 2.0);
-            const pushAwayY = (dy / dist) * (speed * 0.35 + 2.0);
-            const swipeX = vx * 0.3;
-            const swipeY = vy * 0.3;
+            const pushAwayX = (dx / dist) * (effectiveSpeed * 0.28 + 1.2);
+            const pushAwayY = (dy / dist) * (effectiveSpeed * 0.28 + 1.2);
+            const swipeX = (vx / (speed || 1)) * effectiveSpeed * 0.32;
+            const swipeY = (vy / (speed || 1)) * effectiveSpeed * 0.32;
 
             b.vx += (pushAwayX + swipeX) * factor;
             b.vy += (pushAwayY + swipeY) * factor;
@@ -444,24 +448,29 @@ class PixelWheatgrassTray {
 
     const windAngle = 0.8;
     const windSpeed = this.time * 2.0;
+    // Normalize physics across 60Hz monitors and 120Hz iPhone ProMotion screens
+    const timeStep = Math.min(2.0, dt * 60);
 
     for (const b of this.blades) {
       const wave = Math.sin(windSpeed + (b.rootX + b.rootY) * 0.02 + b.phase) * b.swayAmp;
       const targetTipX = b.restX + Math.cos(windAngle) * wave;
       const targetTipY = b.restY + Math.sin(windAngle) * wave;
 
-      const fx = (targetTipX - b.tipX) * b.stiffness;
-      const fy = (targetTipY - b.tipY) * b.stiffness;
+      const damp = Math.pow(b.damping, timeStep);
+      const stiff = b.stiffness * timeStep;
+
+      const fx = (targetTipX - b.tipX) * stiff;
+      const fy = (targetTipY - b.tipY) * stiff;
 
       b.vx += fx;
       b.vy += fy;
-      b.vx *= b.damping;
-      b.vy *= b.damping;
+      b.vx *= damp;
+      b.vy *= damp;
 
-      b.tipX += b.vx;
-      b.tipY += b.vy;
+      b.tipX += b.vx * timeStep;
+      b.tipY += b.vy * timeStep;
 
-      const maxBend = b.length * 1.7;
+      const maxBend = b.length * 1.8;
       const curBend = Math.hypot(b.tipX, b.tipY);
       if (curBend > maxBend) {
         b.tipX = (b.tipX / curBend) * maxBend;

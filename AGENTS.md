@@ -35,8 +35,10 @@
   - **Only on touchscreen devices** (`pointerType === 'touch'` or touch events), **never on mouse**.
   - Short, light micro-ticks (`navigator.vibrate([10])` throttled to ~70ms) delivering a subtle ~20% tactile tick.
 
-## 4. Technical Constraints
-- Canvas: 180×320 internal pixel resolution in 9:16 portrait ratio.
+## 4. Technical Constraints & UI Architecture
+- Canvas: 180×320 internal pixel resolution in 9:16 portrait ratio (`image-rendering: pixelated; crisp-edges`).
+- Navigation: Fixed bottom menu bar (`ЛОТКИ`, `МАГАЗИН`, `ТРАВА`, `НЕБО`, `СКОРО`) permanently accessible over all screens.
+- Smoothness: Normalized physics damping (`dt * 60`) and sub-stepping input interpolation for buttery 120Hz iPhone ProMotion feel across all devices and PC monitors.
 - Zero external image or audio asset dependencies (all graphics procedural or pixel SVG, all sounds Web Audio API).
-- High performance: 60 FPS spatial grid for collision detection.
-- Persistence: `localStorage` saves points, coins, upgrades, and equipped UI skin.
+- High performance: 60-120 FPS spatial grid for collision detection.
+- Persistence: `localStorage` saves points, coins, upgrades, unlocked tray skins, equipped tray skin, and living UI skin.

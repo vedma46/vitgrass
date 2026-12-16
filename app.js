@@ -238,8 +238,17 @@ class TouchGrassApp {
       const coords = getCanvasCoords(clientX, clientY);
       const vx = coords.x - this.lastX;
       const vy = coords.y - this.lastY;
+      const dist = Math.hypot(vx, vy);
 
-      this.field.interactAt(coords.x, coords.y, vx, vy, isTouch);
+      // Sub-stepping interpolation: eliminates mouse jitter on PC monitors
+      // Gives mouse movement the exact same velvety 120Hz ProMotion smoothness as on iPhone 16 Pro!
+      const steps = Math.min(6, Math.max(1, Math.ceil(dist / 6)));
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps;
+        const curX = this.lastX + vx * t;
+        const curY = this.lastY + vy * t;
+        this.field.interactAt(curX, curY, vx / steps, vy / steps, isTouch);
+      }
 
       this.lastX = coords.x;
       this.lastY = coords.y;
@@ -430,12 +439,12 @@ class TouchGrassApp {
     document.getElementById('soon-close-btn')?.addEventListener('click', goHome);
   }
 
-  // Time-of-day carousel (troca grátis entre dia / pôr-do-sol / noite)
+  // Time-of-day carousel (бесплатное переключение День / Закат / Ночь)
   initTimeCarousel() {
     this.timeModes = [
-      { id: 'day',    name: 'DIA',        desc: 'Sol quente, verde vivo e ceu amarelo' },
-      { id: 'sunset', name: 'PÔR DO SOL', desc: 'Luz alaranjada caindo sobre as folhas' },
-      { id: 'night',  name: 'NOITE',      desc: 'Azul profundo, grilos e brilho lunar' }
+      { id: 'day',    name: 'ДЕНЬ',   desc: 'Тёплый солнечный свет, золотой фон' },
+      { id: 'sunset', name: 'ЗАКАТ',  desc: 'Янтарный вечерний свет на кончиках листьев' },
+      { id: 'night',  name: 'НОЧЬ',   desc: 'Глубокий синий фон, лунный свет и сверчки' }
     ];
     this.timeIndex = Math.max(0, this.timeModes.findIndex(m => m.id === this.field.theme));
 
@@ -468,7 +477,7 @@ class TouchGrassApp {
     if (descEl) descEl.textContent = m.desc;
   }
 
-  // Settings screen: toggles de som/música, bônus +333 moedas, reset total
+  // Settings screen: тумблеры звука/музыки, бонус +333 монет, сброс
   initSettings() {
     document.getElementById('sfx-toggle-btn')?.addEventListener('click', () => {
       this.audio.unlock();
@@ -487,18 +496,18 @@ class TouchGrassApp {
       this.updateHUD();
       this.updateCarouselCard();
       this.audio.triggerRustle(1.0, 1.5, false);
-      this.showToast('+333 MOEDAS RESGATADAS!');
+      this.showToast('+333 ЗОЛОТЫХ МОНЕТ ДОБАВЛЕНО!');
     });
     const resetBtn = document.getElementById('reset-game-btn');
     resetBtn?.addEventListener('click', () => {
       if (resetBtn.dataset.armed) {
         delete resetBtn.dataset.armed;
-        resetBtn.textContent = 'ZERAR';
+        resetBtn.textContent = 'СБРОС';
         this.resetAllGameData();
       } else {
         resetBtn.dataset.armed = '1';
-        resetBtn.textContent = 'CERTEZA?';
-        setTimeout(() => { delete resetBtn.dataset.armed; resetBtn.textContent = 'ZERAR'; }, 3000);
+        resetBtn.textContent = 'ТОЧНО?';
+        setTimeout(() => { delete resetBtn.dataset.armed; resetBtn.textContent = 'СБРОС'; }, 3000);
       }
     });
   }
@@ -506,8 +515,8 @@ class TouchGrassApp {
   renderSettings() {
     const sfxBtn = document.getElementById('sfx-toggle-btn');
     const musicBtn = document.getElementById('music-toggle-btn');
-    if (sfxBtn) { sfxBtn.textContent = this.audio.sfxEnabled ? 'ON' : 'OFF'; sfxBtn.classList.toggle('equipped', this.audio.sfxEnabled); }
-    if (musicBtn) { musicBtn.textContent = this.audio.musicEnabled ? 'ON' : 'OFF'; musicBtn.classList.toggle('equipped', this.audio.musicEnabled); }
+    if (sfxBtn) { sfxBtn.textContent = this.audio.sfxEnabled ? 'ВКЛ' : 'ВЫКЛ'; sfxBtn.classList.toggle('equipped', this.audio.sfxEnabled); }
+    if (musicBtn) { musicBtn.textContent = this.audio.musicEnabled ? 'ВКЛ' : 'ВЫКЛ'; musicBtn.classList.toggle('equipped', this.audio.musicEnabled); }
   }
 
   showLockedNotice() {
