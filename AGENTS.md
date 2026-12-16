@@ -6,27 +6,32 @@
 - **Art Style**: True Pixel Art (180×320 internal canvas resolution, scaled crisp with `image-rendering: pixelated; crisp-edges`). All icons are custom pixel-art SVGs (no emojis). Slanted pixel typography (`Press Start 2P` with dynamic forward slant for that sharp retro arcade edge).
 
 ## 2. Economy & Closed-Loop Systems
+- **Balance philosophy**: прогрессия намеренно вязкая — покупки должны ощущаться ценными достижениями, а не раздаваться на старте. Кнопка «+333 монет» в настройках — дев-чит для тестов, не трогать.
 - **Points (Очки травы 🌿)**:
-  - Earned by physically touching / stroking wheatgrass blades.
+  - Earned by physically touching / stroking wheatgrass blades (~0.12 очка за травинку за свайп; золотые x10).
   - Used directly to purchase **Живой интерфейс (Living Shimmering UI)** skins.
-  - Can be exchanged in the Shop into **Монеты (Coins 🪙)** via the Vitgrass Squeezer (Соковыжималка).
+  - Can be exchanged in the Shop into **Монеты (Coins 🪙)** via the Vitgrass Squeezer (Соковыжималка):
+    - Малый шот: 300 🌿 → 10 🪙 (30:1)
+    - Бокал фреша: 1,500 🌿 → 60 🪙 (25:1)
+    - Фермерский кувшин: 6,000 🌿 → 320 🪙 (~19:1)
 - **Coins (Монеты 🪙)**:
   - Earned via exchanging Points into freshly squeezed Vitgrass juice & coins.
-  - Used to purchase gameplay upgrades:
-    1. *Утренняя роса (Morning Dew)*: +50% очков за касание.
-    2. *Летний ветерок (Gentle Breeze)*: пассивный доход очков.
-    3. *Золотые ростки (Golden Sprouts)*: x3 шанс золотых всходов.
-    4. *Клевер удачи (Lucky Clovers)*: больше редких 4-листных клеверов.
+  - Tray skins cost coins: Подсолнух 150, Пшеница 400, Брокколи 900, Люцерна 1600, **Фиолетовый редис 2800** (корона коллекции — самый дорогой, потому что самый красивый).
+  - Used to purchase gameplay upgrades (монеты, цена растёт за уровень):
+    1. *Утренняя роса (Morning Dew)*: +30% очков за касание. 45🪙 ×2.4, 5 ур.
+    2. *Летний ветерок (Gentle Breeze)*: пассивный доход очков. 70🪙 ×2.6, 5 ур.
+    3. *Золотые ростки (Golden Sprouts)*: x6 очки с золотых травинок. 140🪙 ×2.4, 3 ур.
+    4. *Клевер удачи (Lucky Clovers)*: больше редких 4-листных клеверов. 200🪙 ×2.3, 3 ур.
 - **Diamonds (Алмазы 💎 за Telegram Stars ⭐)**:
-  - Premium in-app currency for Telegram Mini App.
+  - Premium in-app currency for Telegram Mini App. Пока МУЛЯЖ: кнопки паков не начисляют алмазы, только щёлкают и показывают тост «СКОРО В TELEGRAM STARS...».
   - Packs in Shop: 50 💎 for 25 ⭐, 250 💎 for 100 ⭐, 1000 💎 for 350 ⭐.
   - Exchangeable into Coins (10 💎 → 150 🪙).
   - Supports `window.Telegram.WebApp.openInvoice` and local instant fulfillment with crystal chime audio and Taptic Engine feedback.
 - **Живой интерфейс (Living Shimmering UI)**:
   - Bought directly with Points (Очки травы):
-    1. **Изумрудный блеск (Emerald Shimmer)** (500 🌿) — яркие неоновые изумрудные рамки с переливающимися бликами.
-    2. **Золотой луч (Golden Sunbeam)** (1,500 🌿) — сияющее тёплое янтарно-золотое призматическое свечение.
-    3. **Астральный опал (Astral Aurora)** (3,500 🌿) — космический голографический циан/пурпур перелив.
+    1. **Изумрудный хром (Emerald Shimmer)** (2,000 🌿)
+    2. **Золотой луч (Golden Sunbeam)** (6,000 🌿)
+    3. **Радужный титан (Astral Aurora)** (14,000 🌿)
   - Equipped skin persists in localStorage and animates radiant light reflections across button borders.
 
 ## 3. Audio & Haptic Feedback Rules

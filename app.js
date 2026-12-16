@@ -42,35 +42,35 @@ class TouchGrassApp {
         id: 'sunflower',
         name: 'МИКРОЗЕЛЕНЬ ПОДСОЛНУХА',
         desc: 'Широкие круглые семядольные листики в ольховом подносе',
-        cost: 40,
+        cost: 150,
         unlocked: this.unlockedTraySkins.sunflower || false
       },
       {
         id: 'wheat',
         name: 'СОЗРЕВШАЯ ПШЕНИЦА',
         desc: 'Золотисто-янтарные колосья в терракотовом лотке',
-        cost: 90,
+        cost: 400,
         unlocked: this.unlockedTraySkins.wheat || false
       },
       {
         id: 'broccoli',
         name: 'МИКРОЗЕЛЕНЬ БРОККОЛИ',
         desc: 'Изумрудные кудрявые розетки в белом керамическом лотке',
-        cost: 180,
+        cost: 900,
         unlocked: this.unlockedTraySkins.broccoli || false
       },
       {
         id: 'alfalfa',
         name: 'НЕЖНАЯ ЛЮЦЕРНА',
         desc: 'Тонкие переплетенные спиралевидные побеги в бамбуке',
-        cost: 350,
+        cost: 1600,
         unlocked: this.unlockedTraySkins.alfalfa || false
       },
       {
         id: 'radish',
         name: 'ФИОЛЕТОВЫЙ РЕДИС',
         desc: 'Малиновые стебли и пурпурные листья в графитовом лотке',
-        cost: 700,
+        cost: 2800,
         unlocked: this.unlockedTraySkins.radish || false
       }
     ];
@@ -668,9 +668,9 @@ class TouchGrassApp {
     });
 
     // Squeezer exchange handlers
-    document.getElementById('squeeze-100-btn')?.addEventListener('click', () => this.exchangePoints(100, 10));
-    document.getElementById('squeeze-500-btn')?.addEventListener('click', () => this.exchangePoints(500, 65));
-    document.getElementById('squeeze-2000-btn')?.addEventListener('click', () => this.exchangePoints(2000, 300));
+    document.getElementById('squeeze-100-btn')?.addEventListener('click', () => this.exchangePoints(300, 10));
+    document.getElementById('squeeze-500-btn')?.addEventListener('click', () => this.exchangePoints(1500, 60));
+    document.getElementById('squeeze-2000-btn')?.addEventListener('click', () => this.exchangePoints(6000, 320));
 
     // Telegram Stars Diamonds Pack purchases (муляж: щёлкают и дёргаются, но не начисляют)
     document.getElementById('buy-stars-50-btn')?.addEventListener('click', (e) => this.jiggleStarsButton(e.currentTarget));
@@ -748,23 +748,23 @@ class TouchGrassApp {
         name: 'Утренняя роса',
         desc: 'Капли росы дают +30% очков за каждое касание',
         maxLevel: 5,
-        baseCost: 15,
-        costMult: 2.2
+        baseCost: 45,
+        costMult: 2.4
       },
       {
         id: 'breeze',
         name: 'Летний ветерок',
         desc: 'Авто-колыхание травы приносит пассивный доход очков/сек',
         maxLevel: 5,
-        baseCost: 25,
-        costMult: 2.4
+        baseCost: 70,
+        costMult: 2.6
       },
       {
         id: 'goldSprout',
         name: 'Золотые ростки',
         desc: 'Шанс появления золотых травинок с x6 очками',
         maxLevel: 3,
-        baseCost: 50,
+        baseCost: 140,
         costMult: 2.4
       },
       {
@@ -772,7 +772,7 @@ class TouchGrassApp {
         name: 'Клевер удачи',
         desc: '4-листный клевер даёт супер-бонус очков и шанс монеты',
         maxLevel: 3,
-        baseCost: 80,
+        baseCost: 200,
         costMult: 2.3
       }
     ];
@@ -828,21 +828,21 @@ class TouchGrassApp {
         id: 'emerald',
         name: 'Изумрудный хром',
         desc: 'Полированная металлическая рамка с пиксельным бликом',
-        cost: 400,
+        cost: 2000,
         unlocked: this.unlockedSkins.emerald
       },
       {
         id: 'gold',
         name: 'Золотой луч',
         desc: 'Золотая металлическая фаска с пошаговым блеском',
-        cost: 1200,
+        cost: 6000,
         unlocked: this.unlockedSkins.gold
       },
       {
         id: 'aurora',
         name: 'Радужный титан',
         desc: 'Переливающийся ступенчатый хром циан/маджента',
-        cost: 2800,
+        cost: 14000,
         unlocked: this.unlockedSkins.aurora
       }
     ];

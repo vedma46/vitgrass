@@ -343,7 +343,7 @@ class PixelWheatgrassTray {
             b.vy += (pushAwayY + swipeY) * factor;
 
             touchedCount++;
-            earnedPoints += (b.isGold ? 1.5 : 0.15) * this.pointMultiplier;
+            earnedPoints += (b.isGold ? 1.5 : 0.12) * this.pointMultiplier;
 
             if (b.hasDew && Math.random() < 0.15 && this.sparkles.length < 80) {
               this.spawnSparkle(b.rootX + b.tipX, b.rootY + b.tipY, vx * 0.2, vy * 0.2, b.isGold ? '#fbf236' : null);
