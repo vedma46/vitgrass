@@ -1,0 +1,681 @@
+// Main Controller & Game Loop for Touch Grass (Потрогай Траву)
+// Features: Shop, Squeezer Exchange, Upgrades, 3 Metallic Living UI skins, 6 Tray Skins Carousel, Touch Haptics
+class TouchGrassApp {
+  constructor() {
+    this.canvas = document.getElementById('grass-canvas');
+    this.audio = new PixelAudioManager();
+    this.field = new PixelGrassField(this.canvas, this.audio);
+
+    this.pointsEl = document.getElementById('counter-val');
+    this.coinsEl = document.getElementById('coins-val');
+    this.zenQuoteEl = document.getElementById('zen-quote');
+    this.audioPromptEl = document.getElementById('audio-prompt');
+    this.screenFrame = document.getElementById('screen-frame');
+
+    this.isInteracting = false;
+    this.lastX = 0;
+    this.lastY = 0;
+    this.lastTime = performance.now();
+
+    // Persistent Economy State
+    this.loadState();
+
+    // 6 Tray Skins Catalog
+    this.traySkins = [
+      {
+        id: 'wheatgrass',
+        name: 'КЛАССИЧЕСКИЙ ВИТГРАСС',
+        desc: 'Сочные ростки пшеницы в темном дубовом подносе',
+        cost: 0,
+        unlocked: true
+      },
+      {
+        id: 'sunflower',
+        name: 'МИКРОЗЕЛЕНЬ ПОДСОЛНУХА',
+        desc: 'Широкие круглые семядольные листики в ольховом подносе',
+        cost: 40,
+        unlocked: this.unlockedTraySkins.sunflower || false
+      },
+      {
+        id: 'wheat',
+        name: 'СОЗРЕВШАЯ ПШЕНИЦА',
+        desc: 'Золотисто-янтарные колосья в терракотовом лотке',
+        cost: 90,
+        unlocked: this.unlockedTraySkins.wheat || false
+      },
+      {
+        id: 'broccoli',
+        name: 'МИКРОЗЕЛЕНЬ БРОККОЛИ',
+        desc: 'Изумрудные кудрявые розетки в белом керамическом лотке',
+        cost: 180,
+        unlocked: this.unlockedTraySkins.broccoli || false
+      },
+      {
+        id: 'alfalfa',
+        name: 'НЕЖНАЯ ЛЮЦЕРНА',
+        desc: 'Тонкие переплетенные спиралевидные побеги в бамбуке',
+        cost: 350,
+        unlocked: this.unlockedTraySkins.alfalfa || false
+      },
+      {
+        id: 'radish',
+        name: 'ФИОЛЕТОВЫЙ РЕДИС',
+        desc: 'Малиновые стебли и пурпурные листья в графитовом лотке',
+        cost: 700,
+        unlocked: this.unlockedTraySkins.radish || false
+      }
+    ];
+
+    this.carouselActive = false;
+    this.carouselIndex = this.traySkins.findIndex(s => s.id === this.equippedTraySkin);
+    if (this.carouselIndex === -1) this.carouselIndex = 0;
+
+    this.quotes = [
+      "Просто потрогай траву. Всё будет хорошо.",
+      "Уровень стресса: 0%. Вкус свободы: 100%.",
+      "Реальный мир зеленее экрана монитора.",
+      "ТРРР-ВШШШ... Свежесть утренней росы.",
+      "Никаких дедлайнов. Только ты и витграсс.",
+      "Медитируй под шелест упругих стеблей...",
+      "Трава мягкая, тёплая и настоящая.",
+      "Достижение: ВЫШЕЛ НА УЛИЦУ!"
+    ];
+    this.quoteIndex = 0;
+
+    this.init();
+  }
+
+  loadState() {
+    this.points = parseInt(localStorage.getItem('tg_points'), 10) || 0;
+    this.coins = parseInt(localStorage.getItem('tg_coins'), 10) || 0;
+    this.field.touchCount = this.points;
+
+    // Upgrades
+    this.upgrades = JSON.parse(localStorage.getItem('tg_upgrades')) || {
+      dew: 0,        // +30% points per touch
+      breeze: 0,     // passive points/sec
+      goldSprout: 0, // chance of x6 golden blades
+      luckyClover: 0 // lucky clovers
+    };
+
+    // Living Metallic UI Skins
+    this.unlockedSkins = JSON.parse(localStorage.getItem('tg_unlocked_skins')) || {
+      emerald: false,
+      gold: false,
+      aurora: false
+    };
+    this.equippedSkin = localStorage.getItem('tg_equipped_skin') || 'none';
+
+    // Tray Skins
+    this.unlockedTraySkins = JSON.parse(localStorage.getItem('tg_unlocked_tray_skins')) || {
+      wheatgrass: true,
+      sunflower: false,
+      wheat: false,
+      broccoli: false,
+      alfalfa: false,
+      radish: false
+    };
+    this.equippedTraySkin = localStorage.getItem('tg_equipped_tray_skin') || 'wheatgrass';
+
+    this.applySkin(this.equippedSkin);
+    this.field.setTraySkin(this.equippedTraySkin);
+    this.applyUpgradesToField();
+  }
+
+  saveState() {
+    localStorage.setItem('tg_points', this.points);
+    localStorage.setItem('tg_coins', this.coins);
+    localStorage.setItem('tg_upgrades', JSON.stringify(this.upgrades));
+    localStorage.setItem('tg_unlocked_skins', JSON.stringify(this.unlockedSkins));
+    localStorage.setItem('tg_equipped_skin', this.equippedSkin);
+    localStorage.setItem('tg_unlocked_tray_skins', JSON.stringify(this.unlockedTraySkins));
+    localStorage.setItem('tg_equipped_tray_skin', this.equippedTraySkin);
+  }
+
+  applyUpgradesToField() {
+    this.field.pointMultiplier = 1.0 + this.upgrades.dew * 0.3;
+    this.field.hasGoldenSprouts = this.upgrades.goldSprout > 0;
+    this.field.luckyCloverLevel = this.upgrades.luckyClover || 0;
+  }
+
+  applySkin(skinId) {
+    this.equippedSkin = skinId;
+    this.screenFrame.classList.remove('living-ui-emerald', 'living-ui-gold', 'living-ui-aurora');
+    if (skinId !== 'none') {
+      this.screenFrame.classList.add(`living-ui-${skinId}`);
+    }
+    this.saveState();
+  }
+
+  equipTraySkin(skinId) {
+    this.equippedTraySkin = skinId;
+    this.field.setTraySkin(skinId);
+    this.saveState();
+    this.updateCarouselCard();
+  }
+
+  init() {
+    this.initEvents();
+    this.initShop();
+    this.initTrayCarousel();
+    this.initQuotesRotation();
+    this.startGameLoop();
+    this.updateHUD();
+  }
+
+  initEvents() {
+    // Unlock Audio Banner
+    const unlockApp = () => {
+      this.audio.unlock();
+      if (this.audioPromptEl) {
+        this.audioPromptEl.classList.add('hidden');
+      }
+    };
+
+    document.getElementById('start-app-btn')?.addEventListener('click', unlockApp);
+    this.audioPromptEl?.addEventListener('click', unlockApp);
+
+    // Pixel-art SVG icons
+    const PIX = {
+      speakerOn: '<svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="1" y="6" width="3" height="4"/><rect x="4" y="5" width="2" height="6"/><rect x="6" y="4" width="2" height="8"/><rect x="10" y="5" width="1" height="6"/><rect x="12" y="4" width="1" height="8"/><rect x="14" y="3" width="1" height="10"/></g></svg>',
+      speakerOff: '<svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#5a6b5e"><rect x="1" y="6" width="3" height="4"/><rect x="4" y="5" width="2" height="6"/><rect x="6" y="4" width="2" height="8"/></g><g fill="#ac3232"><rect x="10" y="4" width="1" height="2"/><rect x="11" y="5" width="1" height="2"/><rect x="12" y="7" width="1" height="2"/><rect x="13" y="9" width="1" height="2"/><rect x="14" y="11" width="1" height="2"/><rect x="14" y="4" width="1" height="2"/><rect x="13" y="5" width="1" height="2"/><rect x="12" y="7" width="1" height="2"/><rect x="11" y="9" width="1" height="2"/><rect x="10" y="11" width="1" height="2"/></g></svg>',
+      noteOn: '<svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="8" y="3" width="2" height="8"/><rect x="8" y="3" width="5" height="2"/><rect x="5" y="10" width="5" height="3"/></g></svg>',
+      noteOff: '<svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#5a6b5e"><rect x="8" y="3" width="2" height="8"/><rect x="8" y="3" width="5" height="2"/><rect x="5" y="10" width="5" height="3"/></g><g fill="#ac3232"><rect x="2" y="13" width="2" height="1"/><rect x="4" y="11" width="2" height="1"/><rect x="6" y="9" width="2" height="1"/><rect x="8" y="7" width="2" height="1"/><rect x="10" y="5" width="2" height="1"/><rect x="12" y="3" width="2" height="1"/></g></svg>',
+      sun: '<svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/><rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="5" y="5" width="6" height="6"/></g></svg>',
+      sunset: '<svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#df7126"><rect x="4" y="8" width="8" height="4"/><rect x="6" y="6" width="4" height="2"/><rect x="2" y="5" width="2" height="1"/><rect x="12" y="5" width="2" height="1"/></g><g fill="#fbf236"><rect x="6" y="8" width="4" height="2"/></g><g fill="#cbdbfc"><rect x="1" y="13" width="14" height="1"/></g></svg>',
+      moon: '<svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#cbdbfc"><rect x="5" y="3" width="4" height="10"/><rect x="3" y="5" width="4" height="6"/><rect x="7" y="5" width="2" height="6"/></g></svg>'
+    };
+
+    // SFX Toggle
+    const sfxBtn = document.getElementById('sfx-toggle-btn');
+    sfxBtn?.addEventListener('click', () => {
+      this.audio.unlock();
+      const enabled = this.audio.toggleSfx();
+      document.getElementById('sfx-icon').innerHTML = enabled ? PIX.speakerOn : PIX.speakerOff;
+    });
+
+    // Music Toggle
+    const musicBtn = document.getElementById('music-toggle-btn');
+    musicBtn?.addEventListener('click', () => {
+      this.audio.unlock();
+      const enabled = this.audio.toggleMusic();
+      document.getElementById('music-icon').innerHTML = enabled ? PIX.noteOn : PIX.noteOff;
+    });
+
+    // Time of Day Toggle (Day -> Sunset -> Night)
+    const timeBtn = document.getElementById('time-toggle-btn');
+    const timeIcon = document.getElementById('time-icon');
+    const themes = ['day', 'sunset', 'night'];
+    const icons = { day: PIX.sun, sunset: PIX.sunset, night: PIX.moon };
+    let themeIdx = 0;
+
+    timeBtn?.addEventListener('click', () => {
+      this.audio.unlock();
+      themeIdx = (themeIdx + 1) % themes.length;
+      const theme = themes[themeIdx];
+      this.field.setTheme(theme);
+      this.audio.setNight(theme === 'night');
+      timeIcon.innerHTML = icons[theme];
+    });
+
+    // Coordinates mapping
+    const getCanvasCoords = (clientX, clientY) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const scaleX = this.canvas.width / rect.width;
+      const scaleY = this.canvas.height / rect.height;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    };
+
+    const onStart = (clientX, clientY, isTouch = false) => {
+      this.audio.unlock();
+      this.isInteracting = true;
+      const coords = getCanvasCoords(clientX, clientY);
+      this.lastX = coords.x;
+      this.lastY = coords.y;
+      this.field.interactAt(coords.x, coords.y, 2, -1, isTouch);
+      this.points = this.field.touchCount;
+      this.updateHUD();
+    };
+
+    const onMove = (clientX, clientY, isTouch = false) => {
+      if (!this.isInteracting) return;
+      const coords = getCanvasCoords(clientX, clientY);
+      const vx = coords.x - this.lastX;
+      const vy = coords.y - this.lastY;
+
+      this.field.interactAt(coords.x, coords.y, vx, vy, isTouch);
+
+      this.lastX = coords.x;
+      this.lastY = coords.y;
+      this.points = this.field.touchCount;
+      this.updateHUD();
+    };
+
+    const onEnd = () => {
+      this.isInteracting = false;
+      this.saveState();
+    };
+
+    // Mouse Interaction (NO vibration)
+    this.canvas.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY, false));
+    window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY, false));
+    window.addEventListener('mouseup', onEnd);
+
+    // Touch Interaction (WITH 20% haptic micro-tick)
+    this.canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (e.touches.length > 0) {
+        onStart(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        onMove(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', onEnd);
+    window.addEventListener('touchcancel', onEnd);
+  }
+
+  // Tray Skins Carousel Mode (треугольные стрелки по бокам + карточка внизу)
+  initTrayCarousel() {
+    const overlay = document.getElementById('tray-carousel');
+    const toggleBtn = document.getElementById('tray-skins-toggle-btn');
+    const prevBtn = document.getElementById('tray-prev-btn');
+    const nextBtn = document.getElementById('tray-next-btn');
+    const closeBtn = document.getElementById('tray-skin-close');
+    const actionBtn = document.getElementById('tray-skin-action-btn');
+
+    toggleBtn?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.carouselActive = !this.carouselActive;
+      overlay?.classList.toggle('hidden', !this.carouselActive);
+      if (this.carouselActive) {
+        const skin = this.traySkins[this.carouselIndex];
+        const isUnlocked = this.unlockedTraySkins[skin.id];
+        this.field.setTraySkin(skin.id);
+        this.audio.setSkinAudio(skin.id);
+        this.field.isLocked = !isUnlocked;
+        this.field.onLockedTouch = () => this.showLockedNotice();
+        this.updateCarouselCard();
+      } else {
+        this.field.setTraySkin(this.equippedTraySkin);
+        this.audio.setSkinAudio(this.equippedTraySkin);
+        this.field.isLocked = false;
+      }
+    });
+
+    closeBtn?.addEventListener('click', () => {
+      this.carouselActive = false;
+      overlay?.classList.add('hidden');
+      this.field.setTraySkin(this.equippedTraySkin);
+      this.audio.setSkinAudio(this.equippedTraySkin);
+      this.field.isLocked = false;
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      this.carouselIndex = (this.carouselIndex - 1 + this.traySkins.length) % this.traySkins.length;
+      const skin = this.traySkins[this.carouselIndex];
+      const isUnlocked = this.unlockedTraySkins[skin.id];
+      this.field.setTraySkin(skin.id);
+      this.audio.setSkinAudio(skin.id);
+      this.field.isLocked = !isUnlocked;
+      this.field.onLockedTouch = () => this.showLockedNotice();
+      this.audio.triggerRustle(0.5, 0.9, false);
+      this.updateCarouselCard();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      this.carouselIndex = (this.carouselIndex + 1) % this.traySkins.length;
+      const skin = this.traySkins[this.carouselIndex];
+      const isUnlocked = this.unlockedTraySkins[skin.id];
+      this.field.setTraySkin(skin.id);
+      this.audio.setSkinAudio(skin.id);
+      this.field.isLocked = !isUnlocked;
+      this.field.onLockedTouch = () => this.showLockedNotice();
+      this.audio.triggerRustle(0.5, 0.9, false);
+      this.updateCarouselCard();
+    });
+
+    actionBtn?.addEventListener('click', () => {
+      const skin = this.traySkins[this.carouselIndex];
+      const isUnlocked = this.unlockedTraySkins[skin.id];
+      const isEquipped = this.equippedTraySkin === skin.id;
+
+      if (isEquipped) return;
+
+      if (isUnlocked) {
+        this.field.isLocked = false;
+        this.equipTraySkin(skin.id);
+        this.audio.setSkinAudio(skin.id);
+        this.audio.triggerRustle(0.8, 1.2, false);
+      } else if (this.coins >= skin.cost) {
+        this.coins -= skin.cost;
+        this.unlockedTraySkins[skin.id] = true;
+        skin.unlocked = true;
+        this.field.isLocked = false;
+        this.equipTraySkin(skin.id);
+        this.audio.setSkinAudio(skin.id);
+        this.saveState();
+        this.updateHUD();
+        this.audio.triggerRustle(1.0, 1.5, false);
+      } else {
+        this.showLockedNotice();
+      }
+    });
+  }
+
+  showLockedNotice() {
+    this.audio.playStemFlick(this.audio.ctx?.currentTime || 0, 0.3, 0.4);
+    const actionBtn = document.getElementById('tray-skin-action-btn');
+    if (actionBtn) {
+      actionBtn.style.transform = 'scale(1.1)';
+      setTimeout(() => { actionBtn.style.transform = 'none'; }, 180);
+    }
+    const descEl = document.getElementById('tray-skin-desc');
+    if (descEl) {
+      const orig = descEl.textContent;
+      descEl.textContent = '🔒 ЛОТОК ЗАБЛОКИРОВАН! КУПИТЕ ДЛЯ ПОГЛАЖИВАНИЯ';
+      descEl.style.color = '#ff6f6f';
+      setTimeout(() => {
+        descEl.textContent = orig;
+        descEl.style.color = '';
+      }, 1500);
+    }
+  }
+
+  updateCarouselCard() {
+    const skin = this.traySkins[this.carouselIndex];
+    const isUnlocked = this.unlockedTraySkins[skin.id];
+    const isEquipped = this.equippedTraySkin === skin.id;
+
+    const titleEl = document.getElementById('tray-skin-title');
+    const descEl = document.getElementById('tray-skin-desc');
+    const actionBtn = document.getElementById('tray-skin-action-btn');
+
+    if (titleEl) titleEl.textContent = skin.name;
+    if (descEl) descEl.textContent = skin.desc;
+
+    if (actionBtn) {
+      if (isEquipped) {
+        actionBtn.textContent = '● ВЫБРАНО';
+        actionBtn.className = 'pixel-btn equipped';
+        actionBtn.disabled = true;
+      } else if (isUnlocked) {
+        actionBtn.textContent = 'ВЫБРАТЬ';
+        actionBtn.className = 'pixel-btn';
+        actionBtn.disabled = false;
+      } else {
+        actionBtn.textContent = `КУПИТЬ (${skin.cost} 🪙)`;
+        actionBtn.className = 'pixel-btn';
+        actionBtn.disabled = this.coins < skin.cost;
+      }
+    }
+  }
+
+  // Shop & Squeezer Exchange System
+  initShop() {
+    const shopModal = document.getElementById('shop-modal');
+    const openBtn = document.getElementById('shop-toggle-btn');
+    const closeBtn = document.getElementById('close-shop-btn');
+
+    openBtn?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.renderUpgradesTab();
+      this.renderLivingUiTab();
+      shopModal?.classList.remove('hidden');
+    });
+
+    closeBtn?.addEventListener('click', () => {
+      shopModal?.classList.add('hidden');
+    });
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        document.getElementById(`pane-${tab}`)?.classList.add('active');
+
+        if (tab === 'upgrades') this.renderUpgradesTab();
+        if (tab === 'living-ui') this.renderLivingUiTab();
+      });
+    });
+
+    // Squeezer exchange handlers
+    document.getElementById('squeeze-100-btn')?.addEventListener('click', () => this.exchangePoints(100, 10));
+    document.getElementById('squeeze-500-btn')?.addEventListener('click', () => this.exchangePoints(500, 65));
+    document.getElementById('squeeze-2000-btn')?.addEventListener('click', () => this.exchangePoints(2000, 300));
+  }
+
+  exchangePoints(costPoints, rewardCoins) {
+    if (this.points < costPoints) {
+      this.audio.playStemFlick(this.audio.ctx?.currentTime || 0, 0.4, 0.5);
+      alert('Не хватает очков травы 🌿 для отжима сока!');
+      return;
+    }
+
+    this.points -= costPoints;
+    this.coins += rewardCoins;
+    this.field.touchCount = this.points;
+    this.audio.triggerRustle(0.9, 1.4, false);
+    this.saveState();
+    this.updateHUD();
+    this.updateCarouselCard();
+  }
+
+  // Upgrades purchased with Coins
+  renderUpgradesTab() {
+    const container = document.getElementById('upgrades-container');
+    if (!container) return;
+
+    const upgradeDefs = [
+      {
+        id: 'dew',
+        name: 'Утренняя роса',
+        desc: 'Капли росы дают +30% очков за каждое касание',
+        maxLevel: 5,
+        baseCost: 15,
+        costMult: 2.2
+      },
+      {
+        id: 'breeze',
+        name: 'Летний ветерок',
+        desc: 'Авто-колыхание травы приносит пассивный доход очков/сек',
+        maxLevel: 5,
+        baseCost: 25,
+        costMult: 2.4
+      },
+      {
+        id: 'goldSprout',
+        name: 'Золотые ростки',
+        desc: 'Шанс появления золотых травинок с x6 очками',
+        maxLevel: 3,
+        baseCost: 50,
+        costMult: 2.4
+      },
+      {
+        id: 'luckyClover',
+        name: 'Клевер удачи',
+        desc: '4-листный клевер даёт супер-бонус очков и шанс монеты',
+        maxLevel: 3,
+        baseCost: 80,
+        costMult: 2.3
+      }
+    ];
+
+    container.innerHTML = '';
+    upgradeDefs.forEach(u => {
+      const curLvl = this.upgrades[u.id] || 0;
+      const isMax = curLvl >= u.maxLevel;
+      const cost = Math.round(u.baseCost * Math.pow(u.costMult, curLvl));
+
+      const card = document.createElement('div');
+      card.className = 'upgrade-card';
+      card.innerHTML = `
+        <div class="card-info">
+          <div class="upgrade-name">${u.name} [Ур. ${curLvl}/${u.maxLevel}]</div>
+          <div class="upgrade-desc">${u.desc}</div>
+        </div>
+        <button class="pixel-btn" id="buy-upg-${u.id}" ${isMax || this.coins < cost ? 'disabled' : ''}>
+          ${isMax ? 'МАКС' : `${cost} 🪙`}
+        </button>
+      `;
+
+      card.querySelector(`#buy-upg-${u.id}`)?.addEventListener('click', () => {
+        if (this.coins >= cost && !isMax) {
+          this.coins -= cost;
+          this.upgrades[u.id] = curLvl + 1;
+          this.applyUpgradesToField();
+          this.saveState();
+          this.updateHUD();
+          this.renderUpgradesTab();
+          this.audio.triggerRustle(0.8, 1.2, false);
+        }
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  // 3 Metallic Living UI Skins (Purchased directly with Points!)
+  renderLivingUiTab() {
+    const container = document.getElementById('living-ui-container');
+    if (!container) return;
+
+    const skins = [
+      {
+        id: 'none',
+        name: 'Классический мох',
+        desc: 'Строгий тёмный пиксель-интерфейс',
+        cost: 0,
+        unlocked: true
+      },
+      {
+        id: 'emerald',
+        name: 'Изумрудный хром',
+        desc: 'Полированная металлическая рамка с пиксельным бликом',
+        cost: 400,
+        unlocked: this.unlockedSkins.emerald
+      },
+      {
+        id: 'gold',
+        name: 'Золотой луч',
+        desc: 'Золотая металлическая фаска с пошаговым блеском',
+        cost: 1200,
+        unlocked: this.unlockedSkins.gold
+      },
+      {
+        id: 'aurora',
+        name: 'Радужный титан',
+        desc: 'Переливающийся ступенчатый хром циан/маджента',
+        cost: 2800,
+        unlocked: this.unlockedSkins.aurora
+      }
+    ];
+
+    container.innerHTML = '';
+    skins.forEach(s => {
+      const isEquipped = this.equippedSkin === s.id;
+      const isUnlocked = s.unlocked;
+
+      const card = document.createElement('div');
+      card.className = `skin-card ${isEquipped ? 'equipped' : ''}`;
+      card.innerHTML = `
+        <div class="card-info">
+          <div class="skin-name">${s.name} ${isEquipped ? '● НАДЕТО' : ''}</div>
+          <div class="skin-desc">${s.desc}</div>
+        </div>
+        <button class="pixel-btn ${isEquipped ? 'equipped' : ''}" id="skin-btn-${s.id}">
+          ${isEquipped ? 'НАДЕТО' : (isUnlocked ? 'НАДЕТЬ' : `${s.cost} 🌿`)}
+        </button>
+      `;
+
+      card.querySelector(`#skin-btn-${s.id}`)?.addEventListener('click', () => {
+        if (isEquipped) return;
+
+        if (isUnlocked) {
+          this.applySkin(s.id);
+          this.renderLivingUiTab();
+          this.audio.triggerRustle(0.6, 1.1, false);
+        } else if (this.points >= s.cost) {
+          this.points -= s.cost;
+          this.field.touchCount = this.points;
+          this.unlockedSkins[s.id] = true;
+          this.applySkin(s.id);
+          this.saveState();
+          this.updateHUD();
+          this.renderLivingUiTab();
+          this.audio.triggerRustle(1.0, 1.5, false);
+        } else {
+          alert('Не хватает очков травы 🌿 для покупки живого интерфейса!');
+        }
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  updateHUD() {
+    if (this.pointsEl) this.pointsEl.textContent = this.points;
+    if (this.coinsEl) this.coinsEl.textContent = this.coins;
+  }
+
+  initQuotesRotation() {
+    setInterval(() => {
+      if (!this.zenQuoteEl) return;
+      this.quoteIndex = (this.quoteIndex + 1) % this.quotes.length;
+      this.zenQuoteEl.style.opacity = '0';
+      setTimeout(() => {
+        this.zenQuoteEl.textContent = this.quotes[this.quoteIndex];
+        this.zenQuoteEl.style.opacity = '1';
+      }, 300);
+    }, 9000);
+  }
+
+  startGameLoop() {
+    let passiveAcc = 0;
+
+    const loop = (now) => {
+      const dt = Math.min(0.1, (now - this.lastTime) / 1000);
+      this.lastTime = now;
+
+      // Passive income from "Летний ветерок"
+      if (this.upgrades.breeze > 0) {
+        passiveAcc += dt;
+        if (passiveAcc >= 1.0) {
+          passiveAcc = 0;
+          const inc = this.upgrades.breeze * 3;
+          this.points += inc;
+          this.field.touchCount = this.points;
+          this.updateHUD();
+        }
+      }
+
+      if (this.points !== this.field.touchCount) {
+        this.points = this.field.touchCount;
+        this.updateHUD();
+      }
+
+      this.field.update(dt);
+      this.field.render();
+
+      requestAnimationFrame(loop);
+    };
+
+    requestAnimationFrame(loop);
+  }
+}
+
+// Start on DOM ready
+window.addEventListener('DOMContentLoaded', () => {
+  window.app = new TouchGrassApp();
+});

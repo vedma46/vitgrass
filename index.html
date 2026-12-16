@@ -1,549 +1,191 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>Витграсс-ферма — мобильная версия</title>
-<style>
-  :root{
-    --bg:#092733; --bg2:#0e3341;
-    --panel:#0b2b38; --panel2:#0f3240;
-    --ink:#e6fbff; --ink2:#bfe9f3;
-    --accent:#23d2ff; --green:#42e87a; --gold:#ffd46b; --pink:#ff6f9c;
-    --outline:#001922; --shadow:rgba(0,0,0,.5);
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%;margin:0;background:radial-gradient(120% 100% at 50% 0%,var(--bg2),var(--bg));color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-  #root{position:relative;height:100%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
-
-  /* HUD TOP */
-  .hud{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 0}
-  .avatar{display:flex;align-items:center;gap:10px}
-  .ava{width:46px;height:46px;border-radius:10px;background:#fff1;box-shadow:0 3px 0 var(--outline) inset,0 6px 16px var(--shadow)}
-  .lvl{display:flex;flex-direction:column;gap:4px;min-width:150px}
-  .lvl b{font-weight:800;font-size:13px;letter-spacing:.2px}
-  .bar{height:8px;background:#0a2530;border:2px solid #07303d;border-radius:999px;overflow:hidden}
-  .fill{height:100%;width:0;background:linear-gradient(90deg,#39f5ff,#2fe3ff 60%,#31caff);box-shadow:0 0 10px #31caff}
-
-  .res{display:flex;gap:16px;align-items:center}
-  .res .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:linear-gradient(#103846,#0f3340);border:2px solid #0a2430;box-shadow:0 3px 0 #00161d inset}
-  .ico{font-weight:900;text-shadow:0 2px 0 #0004}
-  .g{color:var(--green)} .c{color:var(--gold)} .j{color:#6fd1ff}
-
-  /* GAME CANVAS */
-  #gamewrap{position:relative;flex:1;min-height:420px;margin:4px 8px;border-radius:18px;
-    box-shadow:inset 0 0 0 2px #0a2a36, 0 12px 24px var(--shadow);
-    background:linear-gradient(180deg,#0b2d3a,#0b2630 60%,#0a202a)}
-  #game{width:100%;height:100%;display:block}
-
-  /* BOTTOM BAR */
-  .nav{position:relative;display:flex;gap:14px;justify-content:space-between;padding:10px 14px 16px}
-  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:58px;border-radius:16px;
-    background:linear-gradient(#165063,#133c4a);border:3px solid #0a2c38;
-    box-shadow:0 5px 0 #001922, 0 8px 20px var(--shadow);font-weight:800}
-  .btn.big{height:62px;transform:translateY(-6px);background:linear-gradient(#1f7aa0,#15607a);border-color:#0a3a49}
-  .btn:active{transform:translateY(1px)}
-  .btn span{font-size:14px;letter-spacing:.2px}
-  .bicon{width:22px;height:22px;display:inline-block}
-
-  /* MODALS */
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:20}
-  .sheet{width:min(720px,96vw);max-height:82vh;overflow:auto;border-radius:18px;background:linear-gradient(#0d3240,#0a2a36);border:2px solid #0a2c38;box-shadow:0 14px 34px var(--shadow);padding:14px}
-  .sheet h3{margin:4px 2px 10px;font-size:18px}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:10px;border-radius:12px;background:#0b2a35;border:1px solid #0a3341}
-  .row small{opacity:.85;color:var(--ink2)}
-  .primary{background:linear-gradient(#23d2ff,#19aac9);border:0;color:#05313d;padding:10px 14px;border-radius:10px;font-weight:900}
-  .ghost{background:#103847;border:1px solid #124352;color:#bcecff;padding:8px 12px;border-radius:10px;font-weight:800}
-  .row .primary:disabled{opacity:.55}
-  .closebar{display:flex;justify-content:center;margin-top:10px}
-  .pill{padding:6px 10px;border-radius:12px;background:#134151;border:1px solid #0e3442}
-
-  /* Toast */
-  #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#00161d;color:#d8fbff;border:2px solid #0a3341;border-radius:999px;padding:8px 14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
-
-  @media (max-width:420px){ .btn span{display:none} }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Touch Grass · Потрогай Траву</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="root">
-  <!-- HUD -->
-  <div class="hud">
-    <div class="avatar">
-      <div class="ava"></div>
-      <div class="lvl">
-        <b>Farm Lv.<span id="lv">1</span></b>
-        <div class="bar"><div id="xpFill" class="fill"></div></div>
-        <small id="xpText" style="color:var(--ink2)">30 XP to next</small>
+
+  <div class="arcade-cabinet">
+    <!-- Main 9:16 Portrait Screen Frame (1080x1920 style) -->
+    <div class="screen-frame" id="screen-frame">
+
+      <!-- Top Overlay Controls -->
+      <header class="game-header">
+        <div class="header-top">
+          <!-- Currency Badges (Points & Coins) -->
+          <div class="currency-group">
+            <div class="counter-badge" id="touch-counter" title="Очки травы (трать на живой интерфейс или жми сок)">
+              <span class="badge-icon">
+                <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="2" y="8" width="2" height="6"/><rect x="5" y="5" width="2" height="9"/><rect x="8" y="7" width="2" height="7"/><rect x="11" y="9" width="2" height="5"/></g><g fill="#6abe30"><rect x="2" y="13" width="12" height="2"/></g></svg>
+              </span>
+              <span class="badge-num" id="counter-val">0</span>
+            </div>
+
+            <div class="counter-badge coins-badge" id="coins-counter" title="Монеты с продажи сока (трать на апгрейды)">
+              <span class="badge-icon">
+                <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg>
+              </span>
+              <span class="badge-num" id="coins-val">0</span>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <!-- Tray Skins Carousel Button (Скины лотков) -->
+            <button class="icon-btn" id="tray-skins-toggle-btn" title="Скины лотков (подсолнух, брокколи, редис...)">
+              <span id="tray-skins-icon">
+                <svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges">
+                  <g fill="#99e550"><rect x="4" y="2" width="2" height="4"/><rect x="10" y="2" width="2" height="4"/><rect x="7" y="1" width="2" height="5"/></g>
+                  <g fill="#df7126"><rect x="2" y="7" width="12" height="7"/><rect x="1" y="6" width="14" height="2"/></g>
+                  <g fill="#fbf236"><rect x="4" y="9" width="8" height="2"/></g>
+                </svg>
+              </span>
+            </button>
+
+            <!-- Shop Button -->
+            <button class="icon-btn shop-btn" id="shop-toggle-btn" title="Магазин: соковыжималка, апгрейды, живой интерфейс">
+              <span id="shop-icon">
+                <svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="1" y="3" width="3" height="2"/><rect x="4" y="5" width="10" height="5"/><rect x="3" y="10" width="10" height="2"/><rect x="4" y="12" width="2" height="2"/><rect x="10" y="12" width="2" height="2"/></g><g fill="#ffffff"><rect x="6" y="6" width="2" height="2"/><rect x="9" y="6" width="2" height="2"/></g></svg>
+              </span>
+            </button>
+
+            <!-- SFX -->
+            <button class="icon-btn" id="sfx-toggle-btn" title="Звук травы (ТРРР-ВШШШ)">
+              <span id="sfx-icon"><svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="1" y="6" width="3" height="4"/><rect x="4" y="5" width="2" height="6"/><rect x="6" y="4" width="2" height="8"/><rect x="10" y="5" width="1" height="6"/><rect x="12" y="4" width="1" height="8"/><rect x="14" y="3" width="1" height="10"/></g></svg></span>
+            </button>
+
+            <!-- Music -->
+            <button class="icon-btn" id="music-toggle-btn" title="Медитативная музыка">
+              <span id="music-icon"><svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="8" y="3" width="2" height="8"/><rect x="8" y="3" width="5" height="2"/><rect x="5" y="10" width="5" height="3"/></g></svg></span>
+            </button>
+
+            <!-- Time of day -->
+            <button class="icon-btn" id="time-toggle-btn" title="День / Закат / Ночь">
+              <span id="time-icon"><svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/><rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="5" y="5" width="6" height="6"/></g></svg></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="zen-quote" id="zen-quote">
+          Просто потрогай траву. Всё будет хорошо.
+        </div>
+      </header>
+
+      <!-- Main Pixel Art Canvas -->
+      <canvas id="grass-canvas" width="180" height="320"></canvas>
+
+      <!-- Tray Skins Carousel Mode (треугольные стрелки по бокам, карточка выбора снизу) -->
+      <div class="tray-carousel-overlay hidden" id="tray-carousel">
+        <button class="carousel-arrow-btn left" id="tray-prev-btn" title="Предыдущий лоток">
+          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges">
+            <g fill="#99e550"><rect x="8" y="2" width="2" height="12"/><rect x="6" y="4" width="2" height="8"/><rect x="4" y="6" width="2" height="4"/><rect x="2" y="7" width="2" height="2"/></g>
+          </svg>
+        </button>
+
+        <button class="carousel-arrow-btn right" id="tray-next-btn" title="Следующий лоток">
+          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges">
+            <g fill="#99e550"><rect x="6" y="2" width="2" height="12"/><rect x="8" y="4" width="2" height="8"/><rect x="10" y="6" width="2" height="4"/><rect x="12" y="7" width="2" height="2"/></g>
+          </svg>
+        </button>
+
+        <div class="carousel-bottom-card" id="tray-skin-card">
+          <div class="skin-card-header">
+            <div class="skin-card-title" id="tray-skin-title">КЛАССИЧЕСКИЙ ВИТГРАСС</div>
+            <button class="skin-card-close" id="tray-skin-close" title="Закрыть режим скинов">✕</button>
+          </div>
+          <div class="skin-card-sub" id="tray-skin-desc">Сочные ростки пшеницы в темном дубовом подносе</div>
+          <div class="skin-card-action">
+            <button class="pixel-btn" id="tray-skin-action-btn">● ВЫБРАНО</button>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="res">
-      <div class="chip"><span class="ico g">🌿</span><b id="rGrass">0</b></div>
-      <div class="chip"><span class="ico j">🥤</span><b id="rJuice">0</b></div>
-      <div class="chip"><span class="ico c">🪙</span><b id="rCoins">30</b></div>
+
+      <!-- Modal: Shop & Exchange (Всплывающее окно на высоте 1/3 лотка) -->
+      <div class="modal-overlay hidden" id="shop-modal">
+        <div class="pixel-modal">
+          <div class="modal-header">
+            <span class="modal-title">ВИТГРАСС-ЦЕНТР</span>
+            <button class="close-modal-btn" id="close-shop-btn">×</button>
+          </div>
+
+          <!-- Tabs -->
+          <div class="shop-tabs">
+            <button class="tab-btn active" data-tab="juice">🥤 СОК</button>
+            <button class="tab-btn" data-tab="upgrades">⚡ АПГРЕЙДЫ</button>
+            <button class="tab-btn" data-tab="living-ui">✨ ЖИВОЙ UI</button>
+          </div>
+
+          <div class="modal-content">
+            <!-- Tab 1: Juice Squeezer Exchange -->
+            <div class="tab-pane active" id="pane-juice">
+              <div class="pane-desc">ОТЖИМ СОКА ВИТГРАССА: МЕНЯЙ ОЧКИ ТРАВЫ 🌿 НА МОНЕТЫ 🪙</div>
+
+              <div class="exchange-card">
+                <div class="card-info">
+                  <div class="card-title">Малый шот (30 мл)</div>
+                  <div class="card-sub">Отдать 100 🌿 → Получить 10 🪙</div>
+                </div>
+                <button class="pixel-btn action-btn" id="squeeze-100-btn">ЖАТЬ 10 🪙</button>
+              </div>
+
+              <div class="exchange-card highlight">
+                <div class="card-info">
+                  <div class="card-title">Бокал фреша (150 мл)</div>
+                  <div class="card-sub">Отдать 500 🌿 → Получить 60 🪙 (+10 бонус)</div>
+                </div>
+                <button class="pixel-btn action-btn" id="squeeze-500-btn">ЖАТЬ 60 🪙</button>
+              </div>
+
+              <div class="exchange-card jackpot">
+                <div class="card-info">
+                  <div class="card-title">Фермерский кувшин (1 л)</div>
+                  <div class="card-sub">Отдать 2000 🌿 → Получить 280 🪙 (+80 бонус)</div>
+                </div>
+                <button class="pixel-btn action-btn" id="squeeze-2000-btn">ЖАТЬ 280 🪙</button>
+              </div>
+            </div>
+
+            <!-- Tab 2: Upgrades (Bought with Coins) -->
+            <div class="tab-pane" id="pane-upgrades">
+              <div class="pane-desc">АПГРЕЙДЫ ПОДНОСА (ПОКУПАЮТСЯ ЗА МОНЕТЫ 🪙):</div>
+              <div id="upgrades-container">
+                <!-- Dynamically filled by app.js -->
+              </div>
+            </div>
+
+            <!-- Tab 3: Living UI Skins (Bought directly with Points!) -->
+            <div class="tab-pane" id="pane-living-ui">
+              <div class="pane-desc">ЖИВОЙ ИНТЕРФЕЙС (ПОКУПАЕТСЯ НАПРЯМУЮ ЗА ОЧКИ ТРАВЫ 🌿):</div>
+              <div id="living-ui-container">
+                <!-- Dynamically filled by app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Click-to-start audio unlock banner -->
+      <div class="audio-prompt-banner" id="audio-prompt">
+        <div class="prompt-box">
+          <div class="prompt-icon">
+            <svg viewBox="0 0 32 32" width="64" height="64" style="shape-rendering:crispEdges"><g fill="#6abe30"><rect x="4" y="16" width="4" height="12"/><rect x="10" y="10" width="4" height="18"/><rect x="16" y="14" width="4" height="14"/><rect x="22" y="18" width="4" height="10"/><rect x="14" y="20" width="4" height="8"/></g><g fill="#99e550"><rect x="4" y="12" width="2" height="4"/><rect x="10" y="6" width="2" height="4"/><rect x="16" y="10" width="2" height="4"/><rect x="22" y="14" width="2" height="4"/></g><g fill="#37946e"><rect x="2" y="26" width="28" height="3"/></g><g fill="#fbf236"><rect x="24" y="4" width="2" height="2"/><rect x="27" y="7" width="1" height="1"/><rect x="25" y="10" width="2" height="1"/></g></svg>
+          </div>
+          <div class="prompt-title">TOUCH GRASS</div>
+          <div class="prompt-desc">Поднос сочного витграсса перед вами. Нажмите, чтобы включить пиксельный «ТРРР-ВШШШ» и медитативную музыку</div>
+          <button class="start-btn" id="start-app-btn">ПОТРОГАТЬ</button>
+        </div>
+      </div>
+
     </div>
   </div>
 
-  <!-- GAME -->
-  <div id="gamewrap"><canvas id="game"></canvas></div>
-
-  <!-- NAV -->
-  <div class="nav">
-    <button id="navShop" class="btn"><span class="bicon">🛒</span><span>Магазин</span></button>
-    <button id="navInv"  class="btn"><span class="bicon">🎒</span><span>Инвентарь</span></button>
-    <button id="navMain" class="btn big"><span class="bicon">💧</span><span>Полив</span></button>
-    <button id="navUpg"  class="btn"><span class="bicon">⚡</span><span>Апгрейд</span></button>
-    <button id="navQ"    class="btn"><span class="bicon">📜</span><span>Квесты</span></button>
-  </div>
-</div>
-
-<!-- SHEETS -->
-<div id="sheetShop" class="modal"><div class="sheet">
-  <h3>🛒 Магазин</h3>
-  <div id="shopList"></div>
-  <div class="closebar"><button class="ghost" data-close="sheetShop">Закрыть</button></div>
-</div></div>
-
-<div id="sheetInv" class="modal"><div class="sheet">
-  <h3>🎒 Инвентарь</h3>
-  <div id="invList"></div>
-  <div class="pill" style="margin-top:8px">Режим удобрения: <b id="fertModeLabel">выкл</b></div>
-  <div class="closebar"><button class="ghost" data-close="sheetInv">Закрыть</button></div>
-</div></div>
-
-<div id="sheetUpg" class="modal"><div class="sheet">
-  <h3>⚡ Апгрейды</h3>
-  <div id="upgList"></div>
-  <div class="closebar"><button class="ghost" data-close="sheetUpg">Закрыть</button></div>
-</div></div>
-
-<div id="sheetQ" class="modal"><div class="sheet">
-  <h3>📜 Квесты</h3>
-  <div id="qList"></div>
-  <div class="closebar"><button class="ghost" data-close="sheetQ">Закрыть</button></div>
-</div></div>
-
-<!-- CONTRACTS -->
-<div id="sheetContract" class="modal"><div class="sheet">
-  <h3>📦 Контракт на сок</h3>
-  <div id="contractBody"></div>
-  <div class="closebar">
-    <button class="ghost" data-close="sheetContract">Позже</button>
-  </div>
-</div></div>
-
-<div id="toast"></div>
-
-<script>
-/* =================== DATA =================== */
-const SAVE_KEY="wg_mobile_v2";
-
-const SEEDED=0, SPROUT=1, GROWTH=2, MATURE=3, OVERGROWN=4;
-const STAGE_TIME=[8,14,22,30,Infinity];
-const AUTOWATER_TICK=5, AUTOWATER_AMOUNT=.18;
-
-const LAMP_COST = 150;         // фиксированная высокая цена за лампу
-const PER_LAMP = 0.20;         // ~20% за лампу с убывающей отдачей
-const FERT_PRICE = 28;         // удобрение дорогое
-const FERT_DURATION = 120;     // сек
-let FERT_MODE = false;         // клик по растению применяет удобрение
-
-const SEEDS=[
-  {id:'basic',   name:'Обычные',   pack:5, price:12, speed:1.00, ym:2, yo:1, unlock:1, color:[84,210,110]},
-  {id:'fast',    name:'Скороспелые',pack:5, price:16, speed:1.35, ym:1, yo:1, unlock:2, color:[96,230,150]},
-  {id:'juicy',   name:'Сочные',    pack:5, price:20, speed:0.95, ym:3, yo:1, unlock:4, color:[74,205,118]},
-  {id:'premium', name:'Премиум',   pack:3, price:26, speed:0.85, ym:4, yo:2, unlock:6, color:[68,190,110]},
-];
-
-function defaultState(){
-  const stock=Object.fromEntries(SEEDS.map(s=>[s.id,0])); stock.basic=6;
-  return {
-    level:1, xp:0, coins:30, grass:0, juice:0,
-    seeds:stock, selSeed:'basic',
-    autowater:false, fert:0,
-    lampStock:0,                 // купленные, не установленные лампы
-    stats:{plants:0, waters:0, harvests:0, sell:0, play:0},
-    pots:Array.from({length:12},()=>({has:false,seed:0,stage:SEEDED, t:0, moist:0, fert:0, flash:0, lamps:0})),
-    contract:null,               // {need, price, ttl}
-    nextContract: 90             // таймер до появления следующего контракта (сек)
-  };
-}
-let S = load() || defaultState();
-
-/* =================== CANVAS =================== */
-const wrap=document.getElementById('gamewrap'), cvs=document.getElementById('game'), ctx=cvs.getContext('2d');
-let DPR=1, L={w:0,h:0, cols:3, rows:4, pw:120, ph:100, gx:16, gy:18, ox:0, oy:0};
-const potsRect = Array.from({length:12},()=>({x:0,y:0,w:0,h:0}));
-
-function resize(){
-  DPR = window.devicePixelRatio||1;
-  const r=wrap.getBoundingClientRect();
-  cvs.width=r.width*DPR; cvs.height=r.height*DPR; cvs.style.width=r.width+"px"; cvs.style.height=r.height+"px";
-  ctx.setTransform(DPR,0,0,DPR,0,0);
-  L.w=r.width; L.h=r.height;
-
-  L.cols=3; L.rows=4;
-  L.pw = Math.floor((L.w-32 - 24)/3);
-  L.ph = Math.floor((L.h-48 - 36)/4);
-  L.gx=12; L.gy=10; L.ox=16; L.oy=16;
-
-  for(let i=0;i<12;i++){
-    const r=Math.floor(i/3), c=i%3;
-    potsRect[i]={x:L.ox + c*(L.pw+L.gx), y:L.oy + r*(L.ph+L.gy), w:L.pw, h:L.ph};
-  }
-}
-window.addEventListener('resize', resize);
-
-/* =================== DRAW =================== */
-function rr(x,y,w,h,r){ const a=Math.min(r,w/2,h/2); ctx.beginPath();
-  ctx.moveTo(x+a,y); ctx.arcTo(x+w,y,x+w,y+h,a); ctx.arcTo(x+w,y+h,x,y+h,a);
-  ctx.arcTo(x,y+h,x,y,a); ctx.arcTo(x,y,x+w,y,a); ctx.closePath(); }
-function rgb(a){ return `rgb(${a[0]},${a[1]},${a[2]})`; }
-function tint(c,k){ return [c[0]*k|0,c[1]*k|0,c[2]*k|0]; }
-
-function drawShelves(){
-  // стойки
-  ctx.fillStyle="#0f657d"; rr(L.ox-14,L.oy-10,10,L.h-(L.oy-10)*2,10); ctx.fill();
-  rr(L.w-L.ox+4,L.oy-10,10,L.h-(L.oy-10)*2,10); ctx.fill();
-
-  for(let r=0;r<4;r++){
-    const y=potsRect[r*3].y + L.ph + 8;
-    ctx.fillStyle="#0b5570"; rr(L.ox-8,y,L.w-L.ox*2+16,10,6); ctx.fill();
-    ctx.fillStyle="#1aa3c9"; rr(L.ox-6,y-4,L.w-L.ox*2+12,10,6); ctx.fill();
-  }
-}
-
-function drawLampBars(R,count){
-  if(count<=0) return;
-  const w=18, h=6, gap=8;
-  const total = count*w + (count-1)*gap;
-  let x = R.x + (R.w-total)/2;
-  const y = R.y - 6; // над поддоном
-  for(let i=0;i<count;i++){
-    rr(x,y,w,h,4); ctx.fillStyle="#ff917a"; ctx.fill();
-    ctx.shadowColor="#ff6f6f"; ctx.shadowBlur=10; ctx.fillStyle="rgba(255,160,130,.35)";
-    rr(x-2,y-4,w+4,h+8,6); ctx.fill(); ctx.shadowBlur=0;
-    x += w+gap;
-  }
-}
-
-function drawPot(i){
-  const P=S.pots[i], R=potsRect[i];
-
-  // лампы (над поддоном)
-  drawLampBars(R, P.lamps);
-
-  // поддон
-  ctx.save();
-  rr(R.x, R.y+8, R.w, R.h-8, 16); ctx.fillStyle="#0c4052"; ctx.fill();
-  rr(R.x+8, R.y+20, R.w-16, R.h-30, 14); ctx.fillStyle="#0a2631"; ctx.fill();
-
-  // влажность
-  const mw = Math.max(4, Math.floor((R.w-24) * (P.moist||0)));
-  rr(R.x+12, R.y+R.h-22, mw, 10, 6); ctx.fillStyle="#2dd1ff"; ctx.fill();
-
-  // растения
-  if(P.has){
-    const seed=SEEDS[P.seed], base=[...seed.color];
-    let blades=6, h=Math.floor(R.h*0.45);
-    if(P.stage===SEEDED){ blades=2; h=R.h*0.18; }
-    else if(P.stage===SPROUT){ blades=4; h=R.h*0.30; }
-    else if(P.stage===GROWTH){ blades=7; h=R.h*0.42; }
-    else if(P.stage===MATURE){ blades=9; h=R.h*0.50; }
-    else if(P.stage===OVERGROWN){ blades=9; h=R.h*0.46; base=tint(base,.75); }
-
-    ctx.lineWidth=2; ctx.strokeStyle=rgb(base);
-    const baseY=R.y+R.h-28, step=Math.max(4,Math.floor(R.w/(blades+3)));
-    for(let k=0;k<blades;k++){
-      const x=R.x+18+k*step;
-      const wob=Math.sin((performance.now()/300)+(i*2)+k)*2;
-      ctx.beginPath(); ctx.moveTo(x,baseY); ctx.lineTo(x, baseY - h + ((k%3)*-3) + wob); ctx.stroke();
-    }
-
-    // индикатор зрелости
-    if(P.stage===MATURE || P.stage===OVERGROWN){
-      ctx.fillStyle = P.stage===MATURE ? "#38e27b" : "#ffb35e";
-      ctx.beginPath(); ctx.arc(R.x+R.w-14, R.y+18, 8, 0, Math.PI*2); ctx.fill();
-    }
-  }
-
-  if(P.flash>0){ ctx.globalAlpha=Math.min(.6,P.flash/.18); ctx.fillStyle="#fff"; rr(R.x,R.y,R.w,R.h,16); ctx.fill(); ctx.globalAlpha=1; }
-  ctx.restore();
-}
-
-function draw(){
-  const g=ctx.createLinearGradient(0,0,0,L.h); g.addColorStop(0,"#0f3441"); g.addColorStop(1,"#0a2631");
-  ctx.fillStyle=g; ctx.fillRect(0,0,L.w,L.h);
-
-  drawShelves();
-  for(let i=0;i<12;i++) drawPot(i);
-}
-
-/* =================== GAME LOGIC =================== */
-function levelReq(l){ return 30+(l-1)*20; }
-function addXP(v){
-  S.xp+=v; let up=0;
-  while(S.xp>=levelReq(S.level)){ S.xp-=levelReq(S.level); S.level++; up++; }
-  if(up>0) toast(`Новый уровень: ${S.level}!`);
-  syncHUD();
-}
-
-function perLampBonus(n){ return 1 - Math.pow(1-PER_LAMP, Math.min(3,n|0)); }
-function potSpeed(P){
-  const base = SEEDS[P.seed].speed;
-  const moist = 1 + P.moist*0.8;
-  const fert = P.fert>0 ? 1.35 : 1;
-  const lamp = 1 + perLampBonus(P.lamps);
-  return base * moist * fert * lamp;
-}
-
-/* ===== Contracts (orders for juice) ===== */
-function maybeSpawnContract(dt){
-  if(S.contract){ S.contract.ttl -= dt; if(S.contract.ttl<=0){ S.contract=null; toast('Контракт истёк'); } return; }
-  S.nextContract -= dt;
-  if(S.nextContract<=0){
-    // новый заказ
-    const need = 4 + Math.floor(Math.random()*5); // 4..8
-    const price = 8 + Math.floor(Math.random()*3); // 8..10 за стакан
-    S.contract = {need, price, ttl: 45};          // действителен 45 сек
-    S.nextContract = 80 + Math.random()*40;       // 80..120 сек до следующего
-    showContract();
-  }
-}
-function showContract(){
-  const body=document.getElementById('contractBody');
-  const c=S.contract; if(!c){ close('sheetContract'); return; }
-  body.innerHTML = `
-    <div class="row">
-      <div><b>Нужно: ${c.need} стаканов</b><br><small>Оплата: ${c.price} мон. за каждый</small></div>
-      <button id="btnAccept" class="primary">Отдать</button>
-    </div>
-    <div class="pill">В наличии: ${S.juice} • Время: <b id="ttl"></b></div>
-  `;
-  document.getElementById('btnAccept').disabled = S.juice < c.need;
-  document.getElementById('btnAccept').onclick = ()=>{
-    if(S.juice < c.need) { toast('Не хватает сока'); return; }
-    S.juice -= c.need; S.coins += c.need*c.price; S.contract=null; syncHUD(); save(); close('sheetContract'); toast('Контракт выполнен!');
-  };
-  open('sheetContract');
-}
-function updateContractTtlUI(){
-  if(!S.contract) return;
-  const el=document.getElementById('ttl'); if(el) el.textContent = Math.max(0, S.contract.ttl|0)+'s';
-}
-
-/* =================== LOOP =================== */
-let last=performance.now(), awAcc=0;
-function step(now){
-  const dt=Math.min(.1,(now-last)/1000); last=now;
-  S.stats.play += dt;
-
-  if(S.autowater){ awAcc+=dt; if(awAcc>=AUTOWATER_TICK){ awAcc=0; S.pots.forEach(P=>{ if(P.has) P.moist=Math.min(1,P.moist+AUTOWATER_AMOUNT); }); } }
-
-  for(const P of S.pots){
-    P.moist=Math.max(0,P.moist - dt*0.02);
-    if(P.fert>0) P.fert=Math.max(0,P.fert-dt);
-    if(P.flash>0) P.flash=Math.max(0,P.flash-dt);
-    if(!P.has) continue;
-    P.t += dt*potSpeed(P);
-    const target = STAGE_TIME[P.stage];
-    if(P.stage<=GROWTH){ if(P.t>=target){ P.stage++; P.t=0; } }
-    else if(P.stage===MATURE && P.t>=target){ P.stage=OVERGROWN; P.t=0; }
-  }
-
-  maybeSpawnContract(dt);
-  updateContractTtlUI();
-
-  draw();
-  requestAnimationFrame(step);
-}
-
-/* =================== INPUT =================== */
-cvs.addEventListener('pointerdown',(e)=>{
-  const r=cvs.getBoundingClientRect(); const x=e.clientX-r.left, y=e.clientY-r.top;
-  for(let i=0;i<12;i++){
-    const R=potsRect[i]; if(x<R.x||x>R.x+R.w||y<R.y||y>R.y+R.h) continue;
-    const P=S.pots[i];
-
-    // Установка лампы, если в апгрейдах включён режим установки
-    if(placeLampMode){
-      if(S.lampStock<=0){ toast('Нет ламп на складе'); break; }
-      if(P.lamps>=3){ toast('Максимум 3 лампы'); break; }
-      P.lamps++; S.lampStock--; toast('Лампа установлена'); save(); draw(); syncHUD(); break;
-    }
-
-    // Fertilizer Mode
-    if(FERT_MODE && P.has){
-      if(S.fert<=0){ toast('Нет удобрений'); break; }
-      P.fert += FERT_DURATION; S.fert--; toast('Удобрение применено (+35% на 120с)'); syncHUD(); save(); break;
-    }
-
-    // Контекстные действия
-    if(!P.has){
-      const st=S.seeds[S.selSeed]; if((st|0)===0){ toast("Нет семян выбранного типа"); break; }
-      const idx=SEEDS.findIndex(s=>s.id===S.selSeed);
-      P.has=true; P.seed=idx; P.stage=SEEDED; P.t=0; P.moist=.4; P.fert=0; P.flash=0;
-      S.seeds[S.selSeed]--; S.stats.plants++; addXP(2);
-    }else if(P.stage===MATURE||P.stage===OVERGROWN){
-      const T=SEEDS[P.seed]; const add = (P.stage===MATURE?T.ym:T.yo)|0;
-      P.has=false; P.stage=SEEDED; P.t=0; P.moist=0; P.fert=0; P.flash=.18;
-      S.grass+=add; S.stats.harvests++; addXP(4);
-    }else{
-      P.moist=Math.min(1,P.moist+.6); S.stats.waters++; addXP(1);
-    }
-    syncHUD(); save(); break;
-  }
-});
-
-/* =================== UI / SHEETS =================== */
-function open(id){ document.getElementById(id).style.display='flex'; }
-function close(id){ document.getElementById(id).style.display='none'; }
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
-document.getElementById('navShop').onclick = ()=>{ buildShop(); open('sheetShop'); };
-document.getElementById('navInv').onclick  = ()=>{ buildInv();  open('sheetInv');  };
-document.getElementById('navUpg').onclick  = ()=>{ buildUpg();  open('sheetUpg');  };
-document.getElementById('navQ').onclick    = ()=>{ buildQuests();open('sheetQ');   };
-document.getElementById('navMain').onclick = ()=> toast('Подсказка: тапни по горшку — действие контекстное');
-
-function syncHUD(){
-  document.getElementById('lv').textContent=S.level;
-  const need=levelReq(S.level); const p=Math.min(99,(S.xp/need)*100);
-  document.getElementById('xpFill').style.width=p+'%';
-  document.getElementById('xpText').textContent=(need-S.xp|0)+' XP to next';
-  document.getElementById('rGrass').textContent=S.grass;
-  document.getElementById('rJuice').textContent=S.juice;
-  document.getElementById('rCoins').textContent=S.coins;
-  const lab=document.getElementById('fertModeLabel'); if(lab) lab.textContent = FERT_MODE?'вкл':'выкл';
-}
-
-/* ---- Shop ---- */
-function buildShop(){
-  const box=document.getElementById('shopList'); box.innerHTML='';
-
-  // семена
-  SEEDS.forEach(s=>{
-    const locked = S.level < s.unlock;
-    const row = document.createElement('div'); row.className='row';
-    row.innerHTML = `<div><b>Семена: ${s.name}</b><br><small>+${s.pack} шт. • откроется на ур. ${s.unlock}</small></div>`;
-    const btn = document.createElement('button'); btn.className='primary';
-    btn.textContent = locked ? '🔒' : `${s.price} 🪙`;
-    btn.disabled = locked || S.coins < s.price;
-    btn.onclick=()=>{ if(S.coins<s.price) return; S.coins-=s.price; S.seeds[s.id]=(S.seeds[s.id]||0)+s.pack; syncHUD(); save(); buildInv(); buildShop(); toast('Куплены семена'); };
-    row.appendChild(btn); box.appendChild(row);
-  });
-
-  // удобрение (дорогое)
-  const rowF=document.createElement('div'); rowF.className='row';
-  rowF.innerHTML=`<div><b>Купить удобрение</b><br><small>+1 шт. • +35% роста на 120с (в Инвентаре включи режим)</small></div>`;
-  const bF=document.createElement('button'); bF.className='primary'; bF.textContent=`${FERT_PRICE} 🪙`;
-  bF.disabled = S.coins < FERT_PRICE;
-  bF.onclick=()=>{ if(S.coins<FERT_PRICE) return; S.coins-=FERT_PRICE; S.fert++; syncHUD(); save(); buildShop(); toast('+1 удобрение'); };
-  rowF.appendChild(bF); box.appendChild(rowF);
-
-  // Сок
-  const rowJ=document.createElement('div'); rowJ.className='row';
-  rowJ.innerHTML=`<div><b>Сделать сок</b><br><small>−1 трава → +1 стакан</small></div>`;
-  const bJ=document.createElement('button'); bJ.className='primary'; bJ.textContent='Сделать';
-  bJ.disabled = S.grass<1; bJ.onclick=()=>{ if(S.grass<1) return; S.grass--; S.juice++; syncHUD(); save(); buildShop(); toast('+1 стакан сока'); };
-  rowJ.appendChild(bJ); box.appendChild(rowJ);
-
-  const rowSell=document.createElement('div'); rowSell.className='row';
-  rowSell.innerHTML=`<div><b>Продать сок</b><br><small>+6 монет за стакан</small></div>`;
-  const bS=document.createElement('button'); bS.className='primary'; bS.textContent='+6 🪙';
-  bS.disabled = S.juice<1; bS.onclick=()=>{ if(S.juice<1) return; S.juice--; S.coins+=6; S.stats.sell++; addXP(2); syncHUD(); save(); buildShop(); toast('+6 монет'); };
-  rowSell.appendChild(bS); box.appendChild(rowSell);
-
-  // Контракт
-  const rowC=document.createElement('div'); rowC.className='row';
-  const c=S.contract;
-  if(c){
-    rowC.innerHTML=`<div><b>Текущий контракт</b><br><small>Нужно ${c.need}, оплата ${c.price}/шт, осталось <span id="ttl2">${c.ttl|0}s</span></small></div>`;
-    const bC=document.createElement('button'); bC.className='primary'; bC.textContent='Открыть';
-    bC.onclick=()=>showContract(); rowC.appendChild(bC);
-  }else{
-    rowC.innerHTML=`<div><b>Контрактов нет</b><br><small>Следующий примерно через ${S.nextContract|0}s</small></div>`;
-    const bC=document.createElement('button'); bC.className='primary'; bC.textContent='OK'; bC.disabled=true; rowC.appendChild(bC);
-  }
-  box.appendChild(rowC);
-}
-
-/* ---- Inventory ---- */
-function buildInv(){
-  const box=document.getElementById('invList'); box.innerHTML='';
-  SEEDS.forEach(s=>{
-    const row=document.createElement('div'); row.className='row';
-    row.innerHTML=`<div><b>${s.name}</b><br><small>${S.seeds[s.id]||0} шт.</small></div>`;
-    const a=document.createElement('button'); a.className='ghost'; a.textContent = (S.selSeed===s.id?'Выбрано':'Выбрать');
-    a.onclick=()=>{ S.selSeed=s.id; syncHUD(); buildInv(); };
-    row.appendChild(a); box.appendChild(row);
-  });
-
-  const rF=document.createElement('div'); rF.className='row';
-  rF.innerHTML=`<div><b>Удобрение</b><br><small>${S.fert} шт. • вкл/выкл режим применения</small></div>`;
-  const bT=document.createElement('button'); bT.className='primary'; bT.textContent= FERT_MODE?'Выключить':'Включить';
-  bT.onclick=()=>{ FERT_MODE=!FERT_MODE; syncHUD(); buildInv(); toast('Режим удобрения: '+(FERT_MODE?'вкл':'выкл')); };
-  rF.appendChild(bT); box.appendChild(rF);
-}
-
-/* ---- Upgrades (лампы и автополив) ---- */
-let placeLampMode=false;
-function buildUpg(){
-  const box=document.getElementById('upgList'); box.innerHTML='';
-
-  // купить лампу (фикс. цена)
-  const rowL=document.createElement('div'); rowL.className='row';
-  rowL.innerHTML=`<div><b>Купить лампу</b><br><small>Цена ${LAMP_COST} • На складе: ${S.lampStock}</small></div>`;
-  const bL=document.createElement('button'); bL.className='primary'; bL.textContent=`${LAMP_COST} 🪙`;
-  bL.disabled = S.coins<LAMP_COST;
-  bL.onclick=()=>{ if(S.coins<LAMP_COST) return; S.coins-=LAMP_COST; S.lampStock++; syncHUD(); save(); buildUpg(); toast('Лампа куплена'); };
-  rowL.appendChild(bL); box.appendChild(rowL);
-
-  // режим установки ламп
-  const rowSet=document.createElement('div'); rowSet.className='row';
-  rowSet.innerHTML=`<div><b>Установка лампы</b><br><small>Тапни по горшку, макс 3 на горшок</small></div>`;
-  const bSet=document.createElement('button'); bSet.className='primary'; bSet.textContent= placeLampMode?'Выкл':'Вкл';
-  bSet.onclick=()=>{ placeLampMode=!placeLampMode; toast('Режим установки ламп: '+(placeLampMode?'вкл':'выкл')); };
-  rowSet.appendChild(bSet); box.appendChild(rowSet);
-
-  // автополив
-  const rowA=document.createElement('div'); rowA.className='row';
-  rowA.innerHTML=`<div><b>Автополив</b><br><small>${S.autowater?'Активен (каждые 5с +18% влаги)':'Одноразовая покупка'}</small></div>`;
-  const bA=document.createElement('button'); bA.className='primary'; bA.textContent = S.autowater?'✓':'120 🪙';
-  bA.disabled = S.autowater || S.coins<120;
-  bA.onclick=()=>{ if(S.coins<120||S.autowater) return; S.coins-=120; S.autowater=true; syncHUD(); save(); buildUpg(); toast('Автополив включён'); };
-  rowA.appendChild(bA); box.appendChild(rowA);
-}
-
-/* ---- Quests (минимальный пул) ---- */
-const DAILY=[
-  {id:'plant',  name:'Посади 12 семян', key:'plants', need:12, reward:24},
-  {id:'water',  name:'Полей 16 раз',   key:'waters', need:16, reward:22},
-  {id:'harv',   name:'Собери 10 урожаев', key:'harvests', need:10, reward:40},
-  {id:'sell',   name:'Продай 6 стаканов', key:'sell', need:6, reward:36},
-];
-function progressOf(k){ const v = S.stats[k]||0; const q=DAILY.find(x=>x.key===k); return {v, need:q.need, reward:q.reward, done:v>=q.need}; }
-function buildQuests(){
-  const box=document.getElementById('qList'); box.innerHTML='';
-  DAILY.forEach(q=>{
-    const st=progressOf(q.key);
-    const row=document.createElement('div'); row.className='row';
-    row.innerHTML=`<div><b>${q.name}</b><br><small>${Math.min(st.v,q.need)}/${q.need} • награда +${q.reward}🪙</small></div>`;
-    const b=document.createElement('button'); b.className='primary'; b.textContent= st.done? 'Забрать' : 'В процессе';
-    b.disabled=!st.done;
-    b.onclick=()=>{ if(!st.done) return; S.coins+=q.reward; const left=(S.stats[q.key]-q.need); S.stats[q.key]=Math.max(0,left); syncHUD(); save(); buildQuests(); toast('Награда получена'); };
-    row.appendChild(b); box.appendChild(row);
-  });
-}
-
-/* =================== SAVE =================== */
-function save(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){} }
-function load(){ try{ const raw=localStorage.getItem(SAVE_KEY); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
-
-/* =================== UX =================== */
-const toastBox=document.getElementById('toast');
-function toast(t){ toastBox.textContent=t; toastBox.style.opacity=1; clearTimeout(toastBox._t); toastBox._t=setTimeout(()=>toastBox.style.opacity=0,1600); }
-
-/* =================== INIT =================== */
-resize(); syncHUD(); draw(); requestAnimationFrame(step);
-</script>
+  <script src="audio.js"></script>
+  <script src="grass.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

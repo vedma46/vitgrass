@@ -1,0 +1,42 @@
+# Touch Grass 🌿 (Потрогай Траву) — Project Context & Game Design Rules
+
+## 1. Vision & Core Philosophy
+- **Core Mechanic**: Meditative, chill top-down wheatgrass tray simulation. The primary joy is the physical tactile feel of brushing/swiping through thousands of elastic pixel-art grass blades with crunchy retro audio and soothing ambiance.
+- **Perspective**: Frontal top-down view (вид строго сверху на поднос с сочным зеленым витграссом).
+- **Art Style**: True Pixel Art (180×320 internal canvas resolution, scaled crisp with `image-rendering: pixelated; crisp-edges`). All icons are custom pixel-art SVGs (no emojis). Slanted pixel typography (`Press Start 2P` with dynamic forward slant for that sharp retro arcade edge).
+
+## 2. Economy & Closed-Loop Systems
+- **Points (Очки травы 🌿)**:
+  - Earned by physically touching / stroking wheatgrass blades.
+  - Used directly to purchase **Живой интерфейс (Living Shimmering UI)** skins.
+  - Can be exchanged in the Shop into **Монеты (Coins 🪙)** via the Vitgrass Squeezer (Соковыжималка).
+- **Coins (Монеты 🪙)**:
+  - Earned via exchanging Points into freshly squeezed Vitgrass juice & coins.
+  - Used to purchase gameplay upgrades:
+    1. *Утренняя роса (Morning Dew)*: +50% очков за касание.
+    2. *Летний ветерок (Gentle Breeze)*: пассивный доход очков.
+    3. *Золотые ростки (Golden Sprouts)*: x3 шанс золотых всходов.
+    4. *Клевер удачи (Lucky Clovers)*: больше редких 4-листных клеверов.
+- **Живой интерфейс (Living Shimmering UI)**:
+  - Bought directly with Points (Очки травы):
+    1. **Изумрудный блеск (Emerald Shimmer)** (500 🌿) — яркие неоновые изумрудные рамки с переливающимися бликами.
+    2. **Золотой луч (Golden Sunbeam)** (1,500 🌿) — сияющее тёплое янтарно-золотое призматическое свечение.
+    3. **Астральный опал (Astral Aurora)** (3,500 🌿) — космический голографический циан/пурпур перелив.
+  - Equipped skin persists in localStorage and animates radiant light reflections across button borders.
+
+## 3. Audio & Haptic Feedback Rules
+- **Sound Effect ("ТРРР-ВШШШШ!")**:
+  - Synthesized via Web Audio API.
+  - Bitcrushed 8-bit noise downsampled with comb-filtered resonant bandpass.
+  - Lower, tactile ratchet frequency (clicky comb-like resistance of dense elastic blades).
+- **Meditative Music**:
+  - Procedural relaxing pentatonic chiptune arpeggios on soft triangle/sine waves with tape echo and wind ambience.
+- **Haptic Vibration**:
+  - **Only on touchscreen devices** (`pointerType === 'touch'` or touch events), **never on mouse**.
+  - Short, light micro-ticks (`navigator.vibrate([10])` throttled to ~70ms) delivering a subtle ~20% tactile tick.
+
+## 4. Technical Constraints
+- Canvas: 180×320 internal pixel resolution in 9:16 portrait ratio.
+- Zero external image or audio asset dependencies (all graphics procedural or pixel SVG, all sounds Web Audio API).
+- High performance: 60 FPS spatial grid for collision detection.
+- Persistence: `localStorage` saves points, coins, upgrades, and equipped UI skin.
