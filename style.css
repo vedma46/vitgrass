@@ -26,6 +26,13 @@
   -webkit-user-select: none;
 }
 
+/* All buttons and inputs strictly use the pixel font */
+button, input, select, textarea {
+  font-family: var(--pixel-font) !important;
+  font-style: normal !important;
+  transform: none !important;
+}
+
 /* Clean straight pixel font across all badges and text */
 .badge-num {
   font-family: var(--pixel-font);
@@ -409,16 +416,34 @@ html, body {
   margin-top: 2px;
 }
 
+/* ==========================================================
+   FULL-SCREEN RETRO ARCADE SHOP SCREEN
+   ========================================================== */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: rgba(8, 14, 10, 0.95);
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+  transition: opacity 0.2s ease;
+}
+
+.modal-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .pixel-modal {
-  background: #142017;
+  background: #121c15;
   border: 4px solid var(--living-border, var(--accent-green));
-  box-shadow:
-    inset 0 0 0 2px #0a120c,
-    6px 6px 0 rgba(0, 0, 0, 0.65),
-    0 0 25px rgba(106, 190, 48, 0.2);
+  box-shadow: inset 0 0 0 2px #0a120c;
   width: 100%;
-  max-width: 320px;
-  max-height: 84vh;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -428,35 +453,37 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px;
-  background: #1a2c20;
-  border-bottom: 3px solid var(--border-color);
+  padding: 14px 12px;
+  background: #18281e;
+  border-bottom: 4px solid var(--border-color);
 }
 
 .modal-title {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--accent-lime);
   letter-spacing: 1px;
 }
 
 .close-modal-btn {
-  background: transparent;
-  border: 0;
+  background: #24382c;
+  border: 2px solid var(--border-color);
   color: var(--text-main);
-  font-size: 16px;
+  font-size: 14px;
   cursor: pointer;
-  padding: 0 4px;
+  padding: 4px 12px;
 }
 
 .close-modal-btn:hover {
-  color: #ff5555;
+  background: #ac3232;
+  border-color: #ff5555;
+  color: #ffffff;
 }
 
 /* Tabs */
 .shop-tabs {
   display: flex;
-  background: #0f1811;
-  border-bottom: 3px solid var(--border-color);
+  background: #0d140e;
+  border-bottom: 4px solid var(--border-color);
 }
 
 .tab-btn {
@@ -465,94 +492,67 @@ html, body {
   border: 0;
   border-right: 2px solid var(--border-color);
   color: var(--text-muted);
-  padding: 8px 4px;
-  font-size: 7px;
+  padding: 12px 6px;
+  font-size: 10px;
   cursor: pointer;
   text-align: center;
-}
-
-.tab-btn:last-child {
-  border-right: 0;
 }
 
 .tab-btn.active {
   background: #1c2e22;
   color: var(--accent-lime);
-  border-bottom: 3px solid var(--accent-lime);
+  border-bottom: 4px solid var(--accent-lime);
 }
 
 /* Modal Content & Panes */
 .modal-content {
-  padding: 10px;
+  padding: 14px;
   overflow-y: auto;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.tab-pane {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.tab-pane.active {
-  display: flex;
+  gap: 12px;
 }
 
 .pane-desc {
-  font-size: 6px;
-  line-height: 1.6;
+  font-size: 8px;
+  line-height: 1.8;
   color: var(--text-muted);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 /* Exchange & Upgrade Cards */
 .exchange-card, .upgrade-card, .skin-card {
-  background: #18271c;
-  border: 2px solid var(--border-color);
-  padding: 8px;
+  background: #16241a;
+  border: 3px solid var(--border-color);
+  padding: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-}
-
-.exchange-card.highlight {
-  border-color: var(--accent-green);
-}
-
-.exchange-card.jackpot {
-  border-color: var(--accent-gold);
-}
-
-.card-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
+  gap: 10px;
+  box-shadow: 3px 3px 0 var(--shadow-hard);
 }
 
 .card-title, .upgrade-name, .skin-name {
-  font-size: 8px;
+  font-size: 10px;
   color: var(--text-main);
+  line-height: 1.5;
 }
 
 .card-sub, .upgrade-desc, .skin-desc {
-  font-size: 6px;
+  font-size: 8px;
   color: var(--text-muted);
-  line-height: 1.4;
+  line-height: 1.6;
 }
 
 .pixel-btn {
   background: #254d2a;
-  border: 2px solid var(--accent-green);
+  border: 3px solid var(--accent-green);
   color: #ffffff;
-  padding: 6px 8px;
-  font-size: 7px;
+  padding: 10px 14px;
+  font-size: 10px;
   cursor: pointer;
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
   white-space: nowrap;
 }
 
