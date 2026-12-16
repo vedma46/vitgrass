@@ -122,8 +122,13 @@ class TouchGrassApp {
     };
     this.equippedTraySkin = localStorage.getItem('tg_equipped_tray_skin') || 'wheatgrass';
 
+    // Persistent Theme of Day (Day / Sunset / Night)
+    this.currentTheme = localStorage.getItem('tg_theme') || 'day';
+    this.field.setTheme(this.currentTheme);
+    this.audio.setNight(this.currentTheme === 'night');
+
     this.applySkin(this.equippedSkin);
-    this.field.setTraySkin(this.equippedTraySkin);
+    this.field.setTraySkin(this.equippedTraySkin, false);
     this.applyUpgradesToField();
   }
 
@@ -135,6 +140,7 @@ class TouchGrassApp {
     localStorage.setItem('tg_equipped_skin', this.equippedSkin);
     localStorage.setItem('tg_unlocked_tray_skins', JSON.stringify(this.unlockedTraySkins));
     localStorage.setItem('tg_equipped_tray_skin', this.equippedTraySkin);
+    localStorage.setItem('tg_theme', this.currentTheme || 'day');
   }
 
   applyUpgradesToField() {
@@ -378,8 +384,10 @@ class TouchGrassApp {
   }
 
   setThemeOfDay(theme) {
+    this.currentTheme = theme;
     this.field.setTheme(theme);
     this.audio.setNight(theme === 'night');
+    this.saveState();
     const el = document.getElementById('nav-time-icon');
     if (el) el.innerHTML = this.timeIcons[theme] || this.timeIcons.day;
   }

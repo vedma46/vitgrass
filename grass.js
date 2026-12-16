@@ -520,50 +520,63 @@ class PixelWheatgrassTray {
     this.drawDewSparkles();
   }
 
-  // Ribbed black hydroponic grow tray (рибованный лоток для микрозелени)
+  // Wooden Tray Frame & Ribbed Agro-Tray (коричневая рама + агролоток под травой)
   drawRibbedAgroTray() {
     const ctx = this.ctx;
     const ty = this.trayTop;
     const by = this.trayBottom;
     const cols = this.getThemeColors();
-    const rw = 10;
+    const rw = 12;
 
-    // Top & Side Rims
-    ctx.fillStyle = cols.trayRim;
-    ctx.fillRect(0, ty, this.width, rw);
-    ctx.fillRect(0, ty, rw, by - ty);
-    ctx.fillRect(this.width - rw, ty, rw, by - ty);
+    // 1. Broad Wooden Brown Frame (#2e1e12) around the entire tray
+    const woodDark = '#180f09';
+    const woodMain = '#2e1e12';
+    const woodMid  = '#3d2818';
+    const woodHi   = '#4a321e';
 
-    // Subtle plastic gloss highlight
-    ctx.fillStyle = cols.trayHi;
-    ctx.fillRect(2, ty + 2, this.width - 4, 1);
-    ctx.fillRect(2, ty + 2, 1, by - ty - 2);
+    // Outer dark bezel
+    ctx.fillStyle = woodDark;
+    ctx.fillRect(0, ty, this.width, by - ty);
 
-    // Front Bottom Rim
-    ctx.fillStyle = cols.trayRim;
-    ctx.fillRect(0, by - rw, this.width, rw);
-    ctx.fillStyle = cols.trayHi;
-    ctx.fillRect(2, by - rw + 1, this.width - 4, 1);
+    // Rich brown wooden planks
+    ctx.fillStyle = woodMain;
+    ctx.fillRect(2, ty + 2, this.width - 4, rw);
+    ctx.fillRect(2, ty + 2, rw, by - ty - 4);
+    ctx.fillRect(this.width - rw - 2, ty + 2, rw, by - ty - 4);
+    ctx.fillRect(2, by - rw - 2, this.width - 4, rw);
 
-    // 3D Tilted Front Facade of the Grow Tray (с вертикальными ребрами жесткости как на фото)
+    // Wood grain bevels & highlights
+    ctx.fillStyle = woodHi;
+    ctx.fillRect(3, ty + 3, this.width - 6, 1);
+    ctx.fillRect(3, ty + 3, 1, by - ty - 6);
+    ctx.fillStyle = woodMid;
+    ctx.fillRect(4, ty + 5, this.width - 8, 1);
+    ctx.fillRect(4, by - rw - 1, this.width - 8, 1);
+
+    // Inner bevel shadow where soil sits inside tray
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillRect(rw + 2, ty + rw + 2, this.width - (rw * 2 + 4), 2);
+    ctx.fillRect(rw + 2, ty + rw + 2, 2, (by - ty) - (rw * 2 + 4));
+
+    // 2. 3D Tilted Front Facade of the Grow Tray (с вертикальными ребрами жесткости)
     const facadeH = this.height - by; // ~26px
 
-    ctx.fillStyle = cols.facadeDark;
+    ctx.fillStyle = woodDark;
     ctx.fillRect(0, by, this.width, facadeH);
 
-    ctx.fillStyle = cols.facadePlank;
+    ctx.fillStyle = woodMain;
     ctx.fillRect(0, by + 2, this.width, facadeH - 4);
 
     // Vertical agro-ribs spaced across front container (бороздки пластикового лотка)
     for (let rx = 10; rx < this.width - 10; rx += 7) {
-      ctx.fillStyle = cols.trayRib;
+      ctx.fillStyle = woodDark;
       ctx.fillRect(rx, by + 2, 2, facadeH - 4);
-      ctx.fillStyle = cols.trayHi;
+      ctx.fillStyle = woodHi;
       ctx.fillRect(rx + 2, by + 2, 1, facadeH - 4);
     }
 
     // Bottom cast shadow on tabletop
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
     ctx.fillRect(0, this.height - 3, this.width, 3);
   }
 
@@ -583,7 +596,7 @@ class PixelWheatgrassTray {
         night:  { stem: '#174336', dark: '#0a1e18', main: '#123429', hi: '#1e5a44' }
       },
       radish: {
-        day:    { stem: '#b2246c', dark: '#3d1630', main: '#6e2456', hi: '#c43282' },
+        day:    { stem: '#e02878', dark: '#5e1c4a', main: '#8c266a', hi: '#ff4fa0' },
         night:  { stem: '#4c123a', dark: '#1a0a1c', main: '#2c1230', hi: '#542058' }
       },
       alfalfa: {
@@ -608,6 +621,19 @@ class PixelWheatgrassTray {
     const skinSet = microgreenLighting[this.traySkin] || microgreenLighting.wheatgrass;
     const p = skinSet[this.theme] || skinSet.day;
 
+    // 1. Shadow Pass: dark soft pixel shadows cast by blades that spill over the brown wooden tray frame
+    ctx.fillStyle = 'rgba(10, 6, 4, 0.65)';
+    for (const b of this.blades) {
+      const tx = Math.floor(b.rootX + b.tipX);
+      const ty = Math.floor(b.rootY + b.tipY);
+
+      // Only blades overlapping the outer wooden rim cast visible 3D drop shadow
+      if (tx < 14 || tx > this.width - 14 || ty < this.trayTop + 12 || ty > this.trayBottom - 12) {
+        ctx.fillRect(tx + 1, ty + 2, 3, 2);
+      }
+    }
+
+    // 2. Leaf Pass: juicy green microgreens growing over and past the wooden rim closer to the viewer!
     for (const b of this.blades) {
       const rx = Math.floor(b.rootX);
       const ry = Math.floor(b.rootY);
