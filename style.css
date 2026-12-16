@@ -408,8 +408,13 @@ html, body {
 }
 
 .tray-carousel-overlay.hidden {
-  opacity: 0;
-  pointer-events: none;
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.tray-carousel-overlay.hidden * {
+  pointer-events: none !important;
 }
 
 .carousel-arrow-btn {
@@ -524,8 +529,9 @@ html, body {
 }
 
 .modal-overlay.hidden {
-  opacity: 0;
-  pointer-events: none;
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .pixel-modal {
@@ -861,8 +867,9 @@ html, body {
 }
 
 .soon-overlay.hidden {
-  opacity: 0;
-  pointer-events: none;
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .soon-close {
