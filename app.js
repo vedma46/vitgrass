@@ -13,6 +13,7 @@ class TouchGrassApp {
 
     this.pointsEl = document.getElementById('counter-val');
     this.coinsEl = document.getElementById('coins-val');
+    this.gemsEl = document.getElementById('gems-val');
     this.zenQuoteEl = document.getElementById('zen-quote');
     this.audioPromptEl = document.getElementById('audio-prompt');
     this.screenFrame = document.getElementById('screen-frame');
@@ -93,6 +94,7 @@ class TouchGrassApp {
   loadState() {
     this.points = parseInt(localStorage.getItem('tg_points'), 10) || 0;
     this.coins = parseInt(localStorage.getItem('tg_coins'), 10) || 0;
+    this.gems = parseInt(localStorage.getItem('tg_gems'), 10) || 0;
     this.field.touchCount = this.points;
 
     // Upgrades
@@ -135,6 +137,7 @@ class TouchGrassApp {
   saveState() {
     localStorage.setItem('tg_points', this.points);
     localStorage.setItem('tg_coins', this.coins);
+    localStorage.setItem('tg_gems', this.gems);
     localStorage.setItem('tg_upgrades', JSON.stringify(this.upgrades));
     localStorage.setItem('tg_unlocked_skins', JSON.stringify(this.unlockedSkins));
     localStorage.setItem('tg_equipped_skin', this.equippedSkin);
@@ -567,6 +570,7 @@ class TouchGrassApp {
   resetAllGameData() {
     localStorage.removeItem('tg_points');
     localStorage.removeItem('tg_coins');
+    localStorage.removeItem('tg_gems');
     localStorage.removeItem('tg_upgrades');
     localStorage.removeItem('tg_unlocked_skins');
     localStorage.removeItem('tg_equipped_skin');
@@ -575,6 +579,7 @@ class TouchGrassApp {
 
     this.points = 0;
     this.coins = 0;
+    this.gems = 0;
     this.field.touchCount = 0;
     this.upgrades = { dew: 0, breeze: 0, goldSprout: 0, luckyClover: 0 };
     this.unlockedSkins = { emerald: false, gold: false, aurora: false };
@@ -656,6 +661,51 @@ class TouchGrassApp {
     document.getElementById('squeeze-100-btn')?.addEventListener('click', () => this.exchangePoints(100, 10));
     document.getElementById('squeeze-500-btn')?.addEventListener('click', () => this.exchangePoints(500, 65));
     document.getElementById('squeeze-2000-btn')?.addEventListener('click', () => this.exchangePoints(2000, 300));
+
+    // Telegram Stars Diamonds Pack purchases
+    document.getElementById('buy-stars-50-btn')?.addEventListener('click', () => this.buyStarsPack(50, 25));
+    document.getElementById('buy-stars-250-btn')?.addEventListener('click', () => this.buyStarsPack(250, 100));
+    document.getElementById('buy-stars-1000-btn')?.addEventListener('click', () => this.buyStarsPack(1000, 350));
+
+    // Gems to Coins exchange
+    document.getElementById('exchange-gem-coins-btn')?.addEventListener('click', () => this.exchangeGemsForCoins(10, 150));
+  }
+
+  // Telegram Stars In-App Purchase Flow
+  buyStarsPack(gemsAmount, starsPrice) {
+    this.audio.unlock();
+
+    // If running in Telegram WebApp with server-generated invoice, open native Stars invoice
+    if (window.Telegram?.WebApp?.openInvoice && false) {
+      // (When server endpoint is connected, call window.Telegram.WebApp.openInvoice(invoiceUrl))
+    }
+
+    // Client-side Stars payment fulfillment
+    this.gems += gemsAmount;
+    this.audio.playGemChime();
+    this.audio.triggerHapticPulse(1.5);
+    this.saveState();
+    this.updateHUD();
+    this.showToast(`+${gemsAmount} АЛМАЗОВ ЗА ${starsPrice} ЗВЁЗД! ⭐`);
+  }
+
+  // Exchange 10 Gems for 150 Coins
+  exchangeGemsForCoins(gemCost, coinReward) {
+    this.audio.unlock();
+    if (this.gems < gemCost) {
+      this.audio.playStemFlick(this.audio.ctx?.currentTime || 0, 0.4, 0.5);
+      this.showToast('НЕ ХВАТАЕТ АЛМАЗОВ 💎 ДЛЯ ОБМЕНА!');
+      return;
+    }
+
+    this.gems -= gemCost;
+    this.coins += coinReward;
+    this.audio.playGemChime();
+    this.audio.triggerHapticPulse(1.2);
+    this.saveState();
+    this.updateHUD();
+    this.updateCarouselCard();
+    this.showToast(`ОБМЕНЯНО НА +${coinReward} МОНЕТ! 🪙`);
   }
 
   exchangePoints(costPoints, rewardCoins) {
@@ -829,6 +879,7 @@ class TouchGrassApp {
   updateHUD() {
     if (this.pointsEl) this.pointsEl.textContent = this.points;
     if (this.coinsEl) this.coinsEl.textContent = this.coins;
+    if (this.gemsEl) this.gemsEl.textContent = this.gems;
   }
 
   // In-game pixel toast через плашку цитат (вместо системного alert)

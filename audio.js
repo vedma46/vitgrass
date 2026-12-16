@@ -387,6 +387,27 @@ class PixelAudioManager {
     }
   }
 
+  // Crystal bell chime when collecting diamonds / Telegram Stars
+  playGemChime() {
+    if (!this.ctx || !this.sfxEnabled) return;
+    const now = this.ctx.currentTime;
+    const notes = [1174.66, 1479.98, 1760.00, 2349.32]; // D6, F#6, A6, D7 sparkle
+    notes.forEach((freq, idx) => {
+      const t = now + idx * 0.045;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.4);
+    });
+  }
+
   toggleSfx() {
     this.sfxEnabled = !this.sfxEnabled;
     return this.sfxEnabled;

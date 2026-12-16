@@ -34,6 +34,13 @@
               </span>
               <span class="badge-num" id="coins-val">0</span>
             </div>
+
+            <div class="counter-badge gems-badge" id="gems-counter" title="Алмазы за Telegram Stars">
+              <span class="badge-icon">
+                <svg viewBox="0 0 16 16" width="10" height="10" class="gem-ico" style="shape-rendering:crispEdges"><g fill="#5fcde4"><rect x="5" y="2" width="6" height="3"/><rect x="3" y="5" width="10" height="4"/><rect x="5" y="9" width="6" height="3"/><rect x="7" y="12" width="2" height="2"/></g><g fill="#ffffff"><rect x="6" y="4" width="2" height="2"/><rect x="7" y="6" width="2" height="2"/></g></svg>
+              </span>
+              <span class="badge-num" id="gems-val">0</span>
+            </div>
           </div>
 
           <div class="header-actions">
@@ -91,6 +98,7 @@
             <button class="tab-btn active" data-tab="juice"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#cbdbfc"><rect x="3" y="3" width="10" height="1"/><rect x="3" y="14" width="10" height="1"/><rect x="3" y="3" width="1" height="12"/><rect x="12" y="3" width="1" height="12"/></g><g fill="#6abe30"><rect x="4" y="7" width="8" height="7"/></g><g fill="#99e550"><rect x="4" y="5" width="8" height="2"/></g><g fill="#fbf236"><rect x="9" y="0" width="2" height="4"/></g></svg> СОК</button>
             <button class="tab-btn" data-tab="upgrades"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="8" y="1" width="4" height="2"/><rect x="7" y="3" width="4" height="2"/><rect x="6" y="5" width="4" height="2"/><rect x="5" y="7" width="6" height="2"/><rect x="6" y="9" width="4" height="2"/><rect x="5" y="11" width="3" height="2"/><rect x="4" y="13" width="2" height="2"/></g></svg> АПГРЕЙДЫ</button>
             <button class="tab-btn" data-tab="living-ui"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="7" y="1" width="2" height="4"/><rect x="7" y="11" width="2" height="4"/><rect x="1" y="7" width="4" height="2"/><rect x="11" y="7" width="4" height="2"/><rect x="6" y="6" width="4" height="4"/></g><g fill="#cbdbfc"><rect x="12" y="2" width="2" height="2"/></g></svg> СТИЛЬ</button>
+            <button class="tab-btn" data-tab="gems"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#5fcde4"><rect x="4" y="3" width="8" height="3"/><rect x="2" y="6" width="12" height="4"/><rect x="4" y="10" width="8" height="3"/><rect x="6" y="13" width="4" height="1"/></g><g fill="#ffffff"><rect x="5" y="5" width="2" height="2"/></g></svg> АЛМАЗЫ</button>
           </div>
 
           <div class="modal-content">
@@ -136,6 +144,45 @@
               <div class="pane-desc">ЖИВОЙ ИНТЕРФЕЙС (ПОКУПАЕТСЯ НАПРЯМУЮ ЗА ОЧКИ ТРАВЫ):</div>
               <div id="living-ui-container">
                 <!-- Dynamically filled by app.js -->
+              </div>
+            </div>
+
+            <!-- Tab 4: Telegram Stars Diamonds -->
+            <div class="tab-pane" id="pane-gems">
+              <div class="pane-desc">ПОЛКА АЛМАЗОВ (TELEGRAM STARS ⭐):</div>
+
+              <div class="exchange-card">
+                <div class="card-info">
+                  <div class="card-title">Горсть кристаллов (50 💎)</div>
+                  <div class="card-sub">Для быстрого старта в Telegram</div>
+                </div>
+                <button class="pixel-btn star-btn" id="buy-stars-50-btn">25 ⭐</button>
+              </div>
+
+              <div class="exchange-card highlight">
+                <div class="card-info">
+                  <div class="card-title">Мешочек алмазов (250 💎)</div>
+                  <div class="card-sub">+25 бонусных кристаллов в подарок!</div>
+                </div>
+                <button class="pixel-btn star-btn" id="buy-stars-250-btn">100 ⭐</button>
+              </div>
+
+              <div class="exchange-card jackpot">
+                <div class="card-info">
+                  <div class="card-title">Королевский ларчик (1000 💎)</div>
+                  <div class="card-sub">+200 кристаллов супер-куш!</div>
+                </div>
+                <button class="pixel-btn star-btn" id="buy-stars-1000-btn">350 ⭐</button>
+              </div>
+
+              <div class="pane-desc" style="margin-top: 10px;">ОБМЕН АЛМАЗОВ 💎 НА ЗОЛОТЫЕ МОНЕТЫ 🪙:</div>
+
+              <div class="exchange-card">
+                <div class="card-info">
+                  <div class="card-title">Кошелёк золота</div>
+                  <div class="card-sub">Отдать 10 💎 &gt;&gt; Получить 150 🪙</div>
+                </div>
+                <button class="pixel-btn" id="exchange-gem-coins-btn">ОБМЕН 150 🪙</button>
               </div>
             </div>
           </div>

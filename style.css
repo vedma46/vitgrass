@@ -153,6 +153,35 @@ html, body {
   color: var(--accent-gold);
 }
 
+.gems-badge {
+  border-color: #2c6e84;
+}
+
+.gems-badge .badge-num {
+  color: #5fcde4;
+}
+
+.gem-ico {
+  display: inline-block;
+  animation: gemGlint 2.4s steps(4) infinite;
+}
+
+@keyframes gemGlint {
+  0%, 100% { filter: brightness(1.0); }
+  50%      { filter: brightness(1.4); }
+}
+
+.star-btn {
+  background: #204c5c !important;
+  border-color: #5fcde4 !important;
+  color: #e2f8ff !important;
+}
+
+.star-btn:hover {
+  background: #2a687e !important;
+  border-color: #fbf236 !important;
+}
+
 .badge-icon {
   display: flex;
   align-items: center;

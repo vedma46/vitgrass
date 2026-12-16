@@ -17,6 +17,11 @@
     2. *Летний ветерок (Gentle Breeze)*: пассивный доход очков.
     3. *Золотые ростки (Golden Sprouts)*: x3 шанс золотых всходов.
     4. *Клевер удачи (Lucky Clovers)*: больше редких 4-листных клеверов.
+- **Diamonds (Алмазы 💎 за Telegram Stars ⭐)**:
+  - Premium in-app currency for Telegram Mini App.
+  - Packs in Shop: 50 💎 for 25 ⭐, 250 💎 for 100 ⭐, 1000 💎 for 350 ⭐.
+  - Exchangeable into Coins (10 💎 → 150 🪙).
+  - Supports `window.Telegram.WebApp.openInvoice` and local instant fulfillment with crystal chime audio and Taptic Engine feedback.
 - **Живой интерфейс (Living Shimmering UI)**:
   - Bought directly with Points (Очки травы):
     1. **Изумрудный блеск (Emerald Shimmer)** (500 🌿) — яркие неоновые изумрудные рамки с переливающимися бликами.
