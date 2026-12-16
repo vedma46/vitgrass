@@ -14,7 +14,7 @@ class PixelWheatgrassTray {
     this.trayTop = 26;
     // Bottom boundary of lawn leaving room for ribbed agro-tray facade & base
     // Raised so the tray bottom stays visible above the bottom nav bar
-    this.trayBottom = 272;
+    this.trayBottom = 284;
 
     this.time = 0;
     this.theme = 'day';
