@@ -46,6 +46,7 @@ html, body {
   color: var(--text-main);
   font-family: var(--pixel-font);
   overflow: hidden;
+  overscroll-behavior: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -103,6 +104,7 @@ html, body {
   image-rendering: crisp-edges;
   display: block;
   z-index: 1;
+  touch-action: none;
 }
 
 /* Top Header Overlay */

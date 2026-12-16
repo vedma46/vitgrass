@@ -177,6 +177,8 @@ class TouchGrassApp {
       try {
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
+        // Lock the Mini App so grass swipes can't pull/collapse the screen
+        window.Telegram.WebApp.disableVerticalSwipes?.();
       } catch (e) {}
     }
 
@@ -228,7 +230,11 @@ class TouchGrassApp {
       };
     };
 
-    const onStart = (clientX, clientY, isTouch = false) => {
+    // Unified Pointer Events input — mouse + multitouch (2-3 fingers at once).
+    // Each active pointer keeps its own last position so fingers don't cross trails.
+    this.activePointers = new Map();
+
+    const onStart = (pointerId, clientX, clientY, isTouch) => {
       this.audio.unlock();
       this.isInteracting = true;
       this.lastInteractionTime = performance.now();
@@ -244,19 +250,19 @@ class TouchGrassApp {
         this.handleBottomTrayTap();
       }
 
-      this.lastX = coords.x;
-      this.lastY = coords.y;
+      this.activePointers.set(pointerId, { x: coords.x, y: coords.y });
       this.field.interactAt(coords.x, coords.y, 2, -1, isTouch);
       this.points = this.field.touchCount;
       this.updateHUD();
     };
 
-    const onMove = (clientX, clientY, isTouch = false) => {
-      if (!this.isInteracting) return;
+    const onMove = (pointerId, clientX, clientY, isTouch) => {
+      const p = this.activePointers.get(pointerId);
+      if (!p) return;
       this.lastInteractionTime = performance.now();
       const coords = getCanvasCoords(clientX, clientY);
-      const vx = coords.x - this.lastX;
-      const vy = coords.y - this.lastY;
+      const vx = coords.x - p.x;
+      const vy = coords.y - p.y;
       const dist = Math.hypot(vx, vy);
 
       // Sub-stepping interpolation: eliminates mouse jitter on PC monitors
@@ -264,43 +270,34 @@ class TouchGrassApp {
       const steps = Math.min(6, Math.max(1, Math.ceil(dist / 6)));
       for (let s = 1; s <= steps; s++) {
         const t = s / steps;
-        const curX = this.lastX + vx * t;
-        const curY = this.lastY + vy * t;
+        const curX = p.x + vx * t;
+        const curY = p.y + vy * t;
         this.field.interactAt(curX, curY, vx / steps, vy / steps, isTouch);
       }
 
-      this.lastX = coords.x;
-      this.lastY = coords.y;
+      p.x = coords.x;
+      p.y = coords.y;
       this.points = this.field.touchCount;
       this.updateHUD();
     };
 
-    const onEnd = () => {
-      this.isInteracting = false;
-      this.saveState();
+    const onEnd = (pointerId) => {
+      this.activePointers.delete(pointerId);
+      if (this.activePointers.size === 0) {
+        this.isInteracting = false;
+        this.saveState();
+      }
     };
 
-    // Mouse Interaction (NO vibration)
-    this.canvas.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY, false));
-    window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY, false));
-    window.addEventListener('mouseup', onEnd);
-
-    // Touch Interaction (WITH 20% haptic micro-tick)
-    this.canvas.addEventListener('touchstart', (e) => {
+    this.canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      if (e.touches.length > 0) {
-        onStart(e.touches[0].clientX, e.touches[0].clientY, true);
-      }
-    }, { passive: false });
-
-    window.addEventListener('touchmove', (e) => {
-      if (e.touches.length > 0) {
-        onMove(e.touches[0].clientX, e.touches[0].clientY, true);
-      }
-    }, { passive: true });
-
-    window.addEventListener('touchend', onEnd);
-    window.addEventListener('touchcancel', onEnd);
+      onStart(e.pointerId, e.clientX, e.clientY, e.pointerType === 'touch');
+    });
+    window.addEventListener('pointermove', (e) => {
+      onMove(e.pointerId, e.clientX, e.clientY, e.pointerType === 'touch');
+    });
+    window.addEventListener('pointerup', (e) => onEnd(e.pointerId));
+    window.addEventListener('pointercancel', (e) => onEnd(e.pointerId));
   }
 
   // Abre a tela de skins de lote (carrossel)
