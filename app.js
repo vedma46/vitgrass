@@ -233,6 +233,12 @@ class TouchGrassApp {
       this.audio.unlock();
       this.isInteracting = true;
       const coords = getCanvasCoords(clientX, clientY);
+
+      // 5-tap reset easter egg on the bottom of the tray (дно лотка)
+      if (coords.y > this.field.trayBottom - 2) {
+        this.handleBottomTrayTap();
+      }
+
       this.lastX = coords.x;
       this.lastY = coords.y;
       this.field.interactAt(coords.x, coords.y, 2, -1, isTouch);
@@ -294,17 +300,18 @@ class TouchGrassApp {
     toggleBtn?.addEventListener('click', () => {
       this.audio.unlock();
       this.carouselActive = !this.carouselActive;
+      this.field.carouselActive = this.carouselActive;
       overlay?.classList.toggle('hidden', !this.carouselActive);
       if (this.carouselActive) {
         const skin = this.traySkins[this.carouselIndex];
         const isUnlocked = this.unlockedTraySkins[skin.id];
-        this.field.setTraySkin(skin.id);
+        this.field.setTraySkin(skin.id, true);
         this.audio.setSkinAudio(skin.id);
         this.field.isLocked = !isUnlocked;
         this.field.onLockedTouch = () => this.showLockedNotice();
         this.updateCarouselCard();
       } else {
-        this.field.setTraySkin(this.equippedTraySkin);
+        this.field.setTraySkin(this.equippedTraySkin, false);
         this.audio.setSkinAudio(this.equippedTraySkin);
         this.field.isLocked = false;
       }
@@ -312,8 +319,9 @@ class TouchGrassApp {
 
     closeBtn?.addEventListener('click', () => {
       this.carouselActive = false;
+      this.field.carouselActive = false;
       overlay?.classList.add('hidden');
-      this.field.setTraySkin(this.equippedTraySkin);
+      this.field.setTraySkin(this.equippedTraySkin, false);
       this.audio.setSkinAudio(this.equippedTraySkin);
       this.field.isLocked = false;
     });
@@ -322,7 +330,7 @@ class TouchGrassApp {
       this.carouselIndex = (this.carouselIndex - 1 + this.traySkins.length) % this.traySkins.length;
       const skin = this.traySkins[this.carouselIndex];
       const isUnlocked = this.unlockedTraySkins[skin.id];
-      this.field.setTraySkin(skin.id);
+      this.field.setTraySkin(skin.id, true); // Physical bump bounce on switch!
       this.audio.setSkinAudio(skin.id);
       this.field.isLocked = !isUnlocked;
       this.field.onLockedTouch = () => this.showLockedNotice();
@@ -334,7 +342,7 @@ class TouchGrassApp {
       this.carouselIndex = (this.carouselIndex + 1) % this.traySkins.length;
       const skin = this.traySkins[this.carouselIndex];
       const isUnlocked = this.unlockedTraySkins[skin.id];
-      this.field.setTraySkin(skin.id);
+      this.field.setTraySkin(skin.id, true); // Physical bump bounce on switch!
       this.audio.setSkinAudio(skin.id);
       this.field.isLocked = !isUnlocked;
       this.field.onLockedTouch = () => this.showLockedNotice();
@@ -386,6 +394,58 @@ class TouchGrassApp {
         descEl.textContent = orig;
         descEl.style.color = '';
       }, 1500);
+    }
+  }
+
+  // 5-tap reset easter egg on the bottom wooden facade of the tray
+  handleBottomTrayTap() {
+    const now = performance.now();
+    if (now - (this.lastBottomTapTime || 0) > 2500) {
+      this.bottomTapCount = 0;
+    }
+    this.lastBottomTapTime = now;
+    this.bottomTapCount = (this.bottomTapCount || 0) + 1;
+
+    this.field.triggerBumpBounce();
+    this.audio.playStemFlick(this.audio.ctx?.currentTime || 0, 0.3, 0.7);
+
+    if (this.bottomTapCount >= 5) {
+      this.bottomTapCount = 0;
+      this.resetAllGameData();
+    }
+  }
+
+  resetAllGameData() {
+    localStorage.removeItem('tg_points');
+    localStorage.removeItem('tg_coins');
+    localStorage.removeItem('tg_upgrades');
+    localStorage.removeItem('tg_unlocked_skins');
+    localStorage.removeItem('tg_equipped_skin');
+    localStorage.removeItem('tg_unlocked_tray_skins');
+    localStorage.removeItem('tg_equipped_tray_skin');
+
+    this.points = 0;
+    this.coins = 0;
+    this.field.touchCount = 0;
+    this.upgrades = { dew: 0, breeze: 0, goldSprout: 0, luckyClover: 0 };
+    this.unlockedSkins = { emerald: false, gold: false, aurora: false };
+    this.unlockedTraySkins = { wheatgrass: true, sunflower: false, wheat: false, broccoli: false, alfalfa: false, radish: false };
+    this.equippedSkin = 'none';
+    this.equippedTraySkin = 'wheatgrass';
+
+    this.applySkin('none');
+    this.equipTraySkin('wheatgrass');
+    this.applyUpgradesToField();
+    this.updateHUD();
+
+    if (this.zenQuoteEl) {
+      const orig = this.zenQuoteEl.textContent;
+      this.zenQuoteEl.textContent = '♻️ СБРОС: ВСЁ НАЧАТО ЗАНОВО!';
+      this.zenQuoteEl.style.color = '#fbf236';
+      setTimeout(() => {
+        this.zenQuoteEl.textContent = orig;
+        this.zenQuoteEl.style.color = '';
+      }, 3000);
     }
   }
 

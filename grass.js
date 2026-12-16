@@ -1,5 +1,6 @@
-// Top-Down Multi-Skin Microgreen Tray Simulation
-// Features: 6 distinct Tray & Plant Skins, 3D tilted bottom planter box, Top grass tips touching HUD
+// Top-Down Authentic Microgreen Tray Simulation
+// Accurate to real microgreens: sunflower cotyledons with seed hulls, purple radish, broccoli, alfalfa, wheatgrass
+// Features: Ribbed black agro-tray, bump bounce animation on skin switch, carousel touch lock
 class PixelWheatgrassTray {
   constructor(canvas, audio) {
     this.canvas = canvas;
@@ -9,17 +10,18 @@ class PixelWheatgrassTray {
     this.width = canvas.width;
     this.height = canvas.height;
 
-    // Top interface boundary (трава доходит вплотную к интерфейсу)
+    // Top boundary: tallest grass tips reach right to HUD interface
     this.trayTop = 26;
-    // Bottom boundary of lawn (оставляет место для 3D скошенного фасада и дна горшка)
+    // Bottom boundary of lawn leaving room for ribbed agro-tray facade & base
     this.trayBottom = 294;
 
     this.time = 0;
     this.theme = 'day';
     this.touchCount = 0;
 
-    // Active Tray Skin: 'wheatgrass', 'sunflower', 'wheat', 'broccoli', 'alfalfa', 'radish'
+    // Active Tray Skin
     this.traySkin = 'wheatgrass';
+    this.carouselActive = false;
     this.isLocked = false;
     this.onLockedTouch = null;
 
@@ -28,13 +30,13 @@ class PixelWheatgrassTray {
     this.hasGoldenSprouts = false;
     this.luckyCloverLevel = 0;
 
-    // Grass & Elements
+    // Microgreen Plants & Decorative Elements
     this.blades = [];
     this.clovers = [];
     this.dewDrops = [];
     this.sparkles = [];
 
-    // Pre-rendered static grass carpet texture
+    // Pre-rendered static soil carpet
     this.baseTexture = null;
 
     // Spatial grid for fast collision
@@ -54,60 +56,136 @@ class PixelWheatgrassTray {
     this.generateDewDrops();
   }
 
-  // Set tray skin and rebuild visuals
-  setTraySkin(skinId) {
+  // Switch skin, rebuild microgreen canopy and trigger physical bump bounce
+  setTraySkin(skinId, bump = true) {
     this.traySkin = skinId;
     this.buildBaseTexture();
     this.generateWheatgrassLawn();
     this.generateClovers();
+    if (bump) {
+      this.triggerBumpBounce();
+    }
+  }
+
+  // Physical bump/pop bounce animation when flipping skins
+  triggerBumpBounce() {
+    const cx = this.width / 2;
+    for (const b of this.blades) {
+      // Elastic upward & radial spring pop
+      b.vy = -3.2 - Math.random() * 2.4;
+      b.vx = (b.rootX - cx) * 0.035 + (Math.random() - 0.5) * 2.0;
+    }
+    for (const cl of this.clovers) {
+      cl.vr = (Math.random() - 0.5) * 0.6;
+    }
+    // Spawn playful burst of dew sparkles
+    for (let i = 0; i < 18; i++) {
+      this.spawnSparkle(
+        15 + Math.random() * (this.width - 30),
+        this.trayTop + 20 + Math.random() * (this.trayBottom - this.trayTop - 40),
+        (Math.random() - 0.5) * 2,
+        -1.5 - Math.random() * 1.5
+      );
+    }
   }
 
   getThemeColors() {
-    // Skin specific palettes [baseSoil, ditherColors, blotchColors, rimDark, rimMid, rimHi, facadeDark, facadePlank]
-    const skinPalettes = {
+    // Authentic ribbed black agro-tray matching microgreen photos + rich soil
+    const skinThemes = {
       wheatgrass: {
-        day: { base: '#2c6e3b', dither: ['#265c32', '#2f7a41', '#388b48'], blotch: ['#2a6937', '#439b53'], rimDark: '#1f130a', rimMid: '#3a2214', rimHi: '#54321e', facadeDark: '#140c06', facadePlank: '#2c1a0f' },
-        sunset: { base: '#3d2b38', dither: ['#45283c', '#4a3038', '#553a40'], blotch: ['#523a41', '#624546'], rimDark: '#221520', rimMid: '#3c2538', rimHi: '#563550', facadeDark: '#160d15', facadePlank: '#2a1a27' },
-        night: { base: '#0f2015', dither: ['#0c1a11', '#122418', '#162a1e'], blotch: ['#14231b', '#1c3428'], rimDark: '#0e1410', rimMid: '#18241c', rimHi: '#24362a', facadeDark: '#080d0a', facadePlank: '#121c16' }
+        soil: '#224828',
+        dither: ['#1c3d22', '#28542f', '#32683a'],
+        blotch: ['#224c28', '#387342'],
+        trayRim: '#101214',
+        trayRib: '#1a1d22',
+        trayHi: '#2c3138',
+        facadeDark: '#08090a',
+        facadePlank: '#14161a'
       },
       sunflower: {
-        day: { base: '#347c34', dither: ['#3e8c3b', '#4fa345', '#62ba4a'], blotch: ['#3e823b', '#5cb24d'], rimDark: '#2c1e14', rimMid: '#5c3e24', rimHi: '#805632', facadeDark: '#1e140d', facadePlank: '#422c1a' },
-        sunset: { base: '#42302e', dither: ['#523c34', '#664a3c', '#7c5844'], blotch: ['#5c4238', '#8a624a'], rimDark: '#281a1a', rimMid: '#4d302c', rimHi: '#6e463f', facadeDark: '#1a1111', facadePlank: '#38221f' },
-        night: { base: '#122418', dither: ['#102015', '#162b1d', '#1e3826'], blotch: ['#172e20', '#22402b'], rimDark: '#121a14', rimMid: '#1e2e22', rimHi: '#2a4231', facadeDark: '#0b110c', facadePlank: '#162219' }
+        soil: '#2c4228',
+        dither: ['#243820', '#345030', '#42623d'],
+        blotch: ['#2a4025', '#486842'],
+        trayRim: '#101214',
+        trayRib: '#1a1d22',
+        trayHi: '#2c3138',
+        facadeDark: '#08090a',
+        facadePlank: '#14161a'
       },
       wheat: {
-        day: { base: '#7c5828', dither: ['#6a4a22', '#8a642e', '#9e7434'], blotch: ['#8c622a', '#b0823b'], rimDark: '#3a1810', rimMid: '#6e2e1c', rimHi: '#9c4428', facadeDark: '#240f0a', facadePlank: '#522215' },
-        sunset: { base: '#5c3a26', dither: ['#6e462d', '#825334', '#9a633c'], blotch: ['#784c30', '#a86d42'], rimDark: '#301412', rimMid: '#5a2420', rimHi: '#82352f', facadeDark: '#1e0c0b', facadePlank: '#421a17' },
-        night: { base: '#1e1a14', dither: ['#1a1611', '#241f18', '#302a20'], blotch: ['#28221a', '#3c3428'], rimDark: '#12100e', rimMid: '#1e1b17', rimHi: '#2e2822', facadeDark: '#0a0908', facadePlank: '#161411' }
+        soil: '#4a361c',
+        dither: ['#3e2c16', '#584022', '#6c4e2a'],
+        blotch: ['#4e381e', '#7a5a32'],
+        trayRim: '#28140c',
+        trayRib: '#3e2014',
+        trayHi: '#5c3220',
+        facadeDark: '#1a0c08',
+        facadePlank: '#2e1810'
       },
       broccoli: {
-        day: { base: '#1b4d2c', dither: ['#174226', '#225e36', '#2b7342'], blotch: ['#1e522f', '#32824b'], rimDark: '#384244', rimMid: '#6a787a', rimHi: '#a4b2b4', facadeDark: '#22282a', facadePlank: '#4e5a5c' },
-        sunset: { base: '#2b3638', dither: ['#263032', '#344143', '#405052'], blotch: ['#2e3a3c', '#4a5c5e'], rimDark: '#2c3234', rimMid: '#4e585a', rimHi: '#7c888a', facadeDark: '#1c2022', facadePlank: '#3a4244' },
-        night: { base: '#0e2417', dither: ['#0b1c12', '#122c1c', '#183824'], blotch: ['#112618', '#1a3e28'], rimDark: '#14181a', rimMid: '#22282a', rimHi: '#364042', facadeDark: '#0c0e10', facadePlank: '#181e20' }
+        soil: '#183824',
+        dither: ['#122e1c', '#1e442c', '#265437'],
+        blotch: ['#1a3e26', '#2d5e3e'],
+        trayRim: '#101214',
+        trayRib: '#1a1d22',
+        trayHi: '#2c3138',
+        facadeDark: '#08090a',
+        facadePlank: '#14161a'
       },
       alfalfa: {
-        day: { base: '#387842', dither: ['#2e6637', '#448c4f', '#54a661'], blotch: ['#3a8044', '#5cb26a'], rimDark: '#362a14', rimMid: '#6e5828', rimHi: '#9c803c', facadeDark: '#241c0e', facadePlank: '#4e3e1c' },
-        sunset: { base: '#423a2a', dither: ['#4e4432', '#5e523c', '#726448'], blotch: ['#564a36', '#7e6e4f'], rimDark: '#2a2216', rimMid: '#4e402a', rimHi: '#725e3e', facadeDark: '#1a150e', facadePlank: '#362c1d' },
-        night: { base: '#142618', dither: ['#102014', '#182e1d', '#203a25'], blotch: ['#162a1a', '#24422a'], rimDark: '#161410', rimMid: '#221f18', rimHi: '#322e24', facadeDark: '#0e0d0a', facadePlank: '#181612' }
+        soil: '#224026',
+        dither: ['#1c361e', '#2a4c2f', '#365e3b'],
+        blotch: ['#224226', '#3c6642'],
+        trayRim: '#181a1c',
+        trayRib: '#24282c',
+        trayHi: '#383e44',
+        facadeDark: '#0c0e10',
+        facadePlank: '#1c2024'
       },
       radish: {
-        day: { base: '#3d1e32', dither: ['#4a243d', '#5a2a4a', '#6c3258'], blotch: ['#522744', '#783662'], rimDark: '#111114', rimMid: '#24242c', rimHi: '#3c3c48', facadeDark: '#0a0a0c', facadePlank: '#1a1a20' },
-        sunset: { base: '#482038', dither: ['#542442', '#642a4e', '#78325e'], blotch: ['#5e264a', '#843668'], rimDark: '#141216', rimMid: '#2a242c', rimHi: '#423a46', facadeDark: '#0c0a0e', facadePlank: '#1e1a20' },
-        night: { base: '#1e101a', dither: ['#180c14', '#24121f', '#30182a'], blotch: ['#20101a', '#381c31'], rimDark: '#0c0c0e', rimMid: '#16161a', rimHi: '#24242a', facadeDark: '#080809', facadePlank: '#101012' }
+        soil: '#32162a',
+        dither: ['#281222', '#3c1a32', '#4c2240'],
+        blotch: ['#32162a', '#542646'],
+        trayRim: '#0e1012',
+        trayRib: '#16191c',
+        trayHi: '#262a2e',
+        facadeDark: '#08080a',
+        facadePlank: '#121416'
       }
     };
 
-    const s = skinPalettes[this.traySkin] || skinPalettes.wheatgrass;
-    const p = s[this.theme] || s.day;
+    const s = skinThemes[this.traySkin] || skinThemes.wheatgrass;
+
+    // Header background colors per Time of Day
+    // День = тёплый, солнечный, яркий золотисто-лазурный утренний период
+    const timeHeaders = {
+      day: {
+        headerBg: '#3a84a6',     // Тёплый солнечный лазурный небосвод
+        headerBorder: '#d4a842', // Золотисто-солнечная кайма
+        ditherCol: '#2f708e'
+      },
+      sunset: {
+        headerBg: '#421a30',     // Закатный глубокий сливовый/пурпурный
+        headerBorder: '#642442',
+        ditherCol: '#301222'
+      },
+      night: {
+        headerBg: '#1b415a',     // Ночной глубокий синий (как на скриншоте)
+        headerBorder: '#2c6284',
+        ditherCol: '#143144'
+      }
+    };
+    const tCols = timeHeaders[this.theme] || timeHeaders.day;
 
     return {
-      headerBg: '#081722',
-      headerBorder: '#122c40',
-      ...p
+      headerBg: tCols.headerBg,
+      headerBorder: tCols.headerBorder,
+      headerDither: tCols.ditherCol,
+      ...s
     };
   }
 
-  // Pre-render static base: Top dark blue UI area + Pot soil carpet
+  // Pre-render static base: Time-of-day UI header + Soil underbed
   buildBaseTexture() {
     const t = document.createElement('canvas');
     t.width = this.width;
@@ -115,23 +193,22 @@ class PixelWheatgrassTray {
     const c = t.getContext('2d');
     const cols = this.getThemeColors();
 
-    // 1. Top dark blue interface background (чистый фон под кнопки и цитату)
+    // 1. Top interface background (changes with Day / Sunset / Night!)
     c.fillStyle = cols.headerBg;
     c.fillRect(0, 0, this.width, this.trayTop);
 
-    c.fillStyle = '#06121c';
+    c.fillStyle = cols.headerDither;
     for (let y = 2; y < this.trayTop - 2; y += 4) {
       for (let x = (y % 8 === 0 ? 0 : 2); x < this.width; x += 4) {
         c.fillRect(x, y, 2, 2);
       }
     }
 
-    // Divider line under interface
     c.fillStyle = cols.headerBorder;
     c.fillRect(0, this.trayTop - 2, this.width, 2);
 
-    // 2. Pot Soil Carpet
-    c.fillStyle = cols.base;
+    // 2. Pot Soil Bed
+    c.fillStyle = cols.soil;
     c.fillRect(0, this.trayTop, this.width, this.trayBottom - this.trayTop);
 
     for (let y = this.trayTop; y < this.trayBottom; y += 2) {
@@ -143,7 +220,7 @@ class PixelWheatgrassTray {
       }
     }
 
-    for (let i = 0; i < 45; i++) {
+    for (let i = 0; i < 40; i++) {
       const bx = Math.random() * this.width;
       const by = this.trayTop + Math.random() * (this.trayBottom - this.trayTop);
       const bw = 6 + Math.random() * 12;
@@ -157,12 +234,14 @@ class PixelWheatgrassTray {
     this.baseTexture = t;
   }
 
+  // Populate dense canopy of microgreen sprouts across the tray
   generateWheatgrassLawn() {
     this.blades = [];
     this.spatialGrid = Array.from({ length: this.gridCols * this.gridRows }, () => []);
 
-    const count = 920;
-    const rimW = 12;
+    // Dense canopy: ~1050 microgreen plants
+    const count = 1050;
+    const rimW = 10;
     const lawnH = this.trayBottom - this.trayTop;
 
     for (let i = 0; i < count; i++) {
@@ -170,35 +249,41 @@ class PixelWheatgrassTray {
       const rootY = this.trayTop + Math.random() * (lawnH + 4) - 2;
 
       let baseAngle = Math.random() * Math.PI * 2;
-      // Edge blades tilt outward over the tray rim
-      if (rootX < rimW + 8) baseAngle = Math.PI + (Math.random() - 0.5) * 1.2;
-      else if (rootX > this.width - rimW - 8) baseAngle = (Math.random() - 0.5) * 1.2;
-      else if (rootY < this.trayTop + rimW + 8) baseAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.2;
-      else if (rootY > this.trayBottom - rimW - 8) baseAngle = Math.PI / 2 + (Math.random() - 0.5) * 1.2;
+      if (rootX < rimW + 8) baseAngle = Math.PI + (Math.random() - 0.5) * 1.1;
+      else if (rootX > this.width - rimW - 8) baseAngle = (Math.random() - 0.5) * 1.1;
+      else if (rootY < this.trayTop + rimW + 8) baseAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.1;
+      else if (rootY > this.trayBottom - rimW - 8) baseAngle = Math.PI / 2 + (Math.random() - 0.5) * 1.1;
 
-      const baseLen = 8 + Math.random() * 9;
+      // Microgreen morphology
+      const isSunflower = (this.traySkin === 'sunflower');
+      const baseLen = isSunflower ? (9 + Math.random() * 8) : (7 + Math.random() * 8);
       const stiffness = 0.055 + Math.random() * 0.03;
       const damping = 0.86 + Math.random() * 0.04;
       const isGold = this.hasGoldenSprouts && Math.random() < 0.08;
+
+      // Sunflower seed shell stuck on top (14% chance on sunflower microgreens)
+      const hasSeedHull = isSunflower && Math.random() < 0.14;
 
       const blade = {
         id: i,
         rootX,
         rootY,
         length: baseLen,
-        restX: Math.cos(baseAngle) * (baseLen * 0.48),
-        restY: Math.sin(baseAngle) * (baseLen * 0.48),
-        tipX: Math.cos(baseAngle) * (baseLen * 0.48),
-        tipY: Math.sin(baseAngle) * (baseLen * 0.48),
+        restX: Math.cos(baseAngle) * (baseLen * 0.46),
+        restY: Math.sin(baseAngle) * (baseLen * 0.46),
+        tipX: Math.cos(baseAngle) * (baseLen * 0.46),
+        tipY: Math.sin(baseAngle) * (baseLen * 0.46),
         vx: 0,
         vy: 0,
         stiffness,
         damping,
         phase: Math.random() * Math.PI * 2,
-        swayAmp: 1.1 + Math.random() * 1.1,
+        swayAmp: 0.9 + Math.random() * 1.0,
         colorTier: Math.floor(Math.random() * 4),
         isGold,
-        hasDew: Math.random() < 0.14
+        hasSeedHull,
+        hasDew: Math.random() < 0.14,
+        leafRotation: Math.random() * Math.PI
       };
 
       this.blades.push(blade);
@@ -236,7 +321,9 @@ class PixelWheatgrassTray {
     }
   }
 
+  // Interactive touch swiping: strictly disabled while carousel mode is open
   interactAt(touchX, touchY, vx, vy, isTouch = false) {
+    if (this.carouselActive) return; // Locked from swiping during skin carousel!
     if (touchY < this.trayTop - 2 || touchY > this.trayBottom + 8) return;
 
     if (this.isLocked) {
@@ -278,7 +365,7 @@ class PixelWheatgrassTray {
             b.vy += (pushAwayY + swipeY) * factor;
 
             touchedCount++;
-            earnedPoints += (b.isGold ? 6 : 1) * this.pointMultiplier;
+            earnedPoints += (b.isGold ? 1.5 : 0.15) * this.pointMultiplier;
 
             if (b.hasDew && Math.random() < 0.15 && this.sparkles.length < 80) {
               this.spawnSparkle(b.rootX + b.tipX, b.rootY + b.tipY, vx * 0.2, vy * 0.2, b.isGold ? '#fbf236' : null);
@@ -293,17 +380,40 @@ class PixelWheatgrassTray {
       if (cDist < radius) {
         cl.vr += (Math.random() - 0.5) * 0.35;
         if (cl.isFourLeaf && Math.random() < 0.15) {
-          earnedPoints += 20 * this.pointMultiplier;
+          earnedPoints += 5 * this.pointMultiplier;
           this.spawnSparkle(cl.x, cl.y, 0, -1, '#fbf236');
         }
       }
     }
 
     if (touchedCount > 0) {
-      this.touchCount += Math.round(earnedPoints);
+      // Balanced slow progression: ~1-3 points per full swipe
+      this.touchCount += Math.max(1, Math.round(earnedPoints));
       const intensity = Math.min(1.5, (touchedCount / 22) * (speed / 5));
       this.audio.triggerRustle(intensity, speed, isTouch);
+
+      // Spawn subtle sideways-scattering essence sparks (fewer particles, scattering left/right)
+      if (Math.random() < 0.7) {
+        this.spawnEssenceMote(touchX, touchY, vx, vy);
+      }
     }
+  }
+
+  // Sideways-scattering bio-luminescent essence motes indicating points gained
+  spawnEssenceMote(touchX, touchY, vx, vy) {
+    const cols = ['#99e550', '#fbf236', '#6abe30', '#ffffff', '#7cd85a'];
+    const sideDir = Math.random() < 0.5 ? 1 : -1;
+    this.sparkles.push({
+      x: touchX + (Math.random() - 0.5) * 8,
+      y: touchY + (Math.random() - 0.5) * 6,
+      vx: sideDir * (1.2 + Math.random() * 2.2) + vx * 0.1,
+      vy: (Math.random() - 0.5) * 1.2 - 0.3,
+      life: 1.0,
+      decay: 0.028 + Math.random() * 0.02,
+      color: cols[Math.floor(Math.random() * cols.length)],
+      size: Math.random() < 0.3 ? 2 : 1,
+      isEssence: true
+    });
   }
 
   triggerWindGust() {
@@ -366,10 +476,15 @@ class PixelWheatgrassTray {
 
     for (let i = this.sparkles.length - 1; i >= 0; i--) {
       const sp = this.sparkles[i];
-      sp.x += sp.vx;
-      sp.y += sp.vy;
-      sp.vx *= 0.94;
-      sp.vy *= 0.94;
+      if (sp.isEssence) {
+        sp.y += sp.vy;
+        sp.x += sp.vx + Math.sin(this.time * 8 + sp.y * 0.1) * 0.25;
+      } else {
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.94;
+        sp.vy *= 0.94;
+      }
       sp.life -= sp.decay;
       if (sp.life <= 0) {
         this.sparkles.splice(i, 1);
@@ -378,218 +493,214 @@ class PixelWheatgrassTray {
   }
 
   render() {
-    // 1. Pre-rendered Base: Dark blue UI header + Soil carpet
+    // 1. Soil Base
     if (this.baseTexture) {
       this.ctx.drawImage(this.baseTexture, 0, 0);
     }
 
-    // 2. Wide Wooden/Ceramic Tray Rim around the pot
-    this.drawTrayRim();
+    // 2. Ribbed Agro-Tray Rim & 3D Front Facade (drawn under foliage)
+    this.drawRibbedAgroTray();
 
-    // 3. 3D Tilted Planter Box Facade & Base (дно и скошенный фасад горшка)
-    this.drawTiltedPlanterBase();
+    // 3. Dense Microgreen Canopy (leaves spilling over tray edge)
+    this.drawMicrogreenCanopy();
 
-    // 4. Grass / Microgreen blades drawn ON TOP of the rim (spilling over the border)
-    this.drawSproutBlades();
-
-    // 5. Clovers and dew sparkles
+    // 4. Cheerful Flowers & Clovers
     this.drawClovers();
+
+    // 5. Morning Dew Sparkles
     this.drawDewSparkles();
   }
 
-  // Wooden / Ceramic rim surrounding the lawn
-  drawTrayRim() {
+  // Ribbed black hydroponic grow tray (рибованный лоток для микрозелени)
+  drawRibbedAgroTray() {
     const ctx = this.ctx;
-    const rw = 12;
     const ty = this.trayTop;
     const by = this.trayBottom;
-    const th = by - ty;
     const cols = this.getThemeColors();
+    const rw = 10;
 
-    // Top rim (grass tips reach up to it)
-    ctx.fillStyle = cols.rimDark;
+    // Top & Side Rims
+    ctx.fillStyle = cols.trayRim;
     ctx.fillRect(0, ty, this.width, rw);
-    ctx.fillRect(0, ty, rw, th);
-    ctx.fillRect(this.width - rw, ty, rw, th);
+    ctx.fillRect(0, ty, rw, by - ty);
+    ctx.fillRect(this.width - rw, ty, rw, by - ty);
 
-    // Warm mid rim grain
-    ctx.fillStyle = cols.rimMid;
-    ctx.fillRect(2, ty + 2, this.width - 4, rw - 4);
-    ctx.fillRect(2, ty + 2, rw - 4, th - 4);
-    ctx.fillRect(this.width - rw + 2, ty + 2, rw - 4, th - 4);
+    // Subtle plastic gloss highlight
+    ctx.fillStyle = cols.trayHi;
+    ctx.fillRect(2, ty + 2, this.width - 4, 1);
+    ctx.fillRect(2, ty + 2, 1, by - ty - 2);
 
-    // Edge highlight
-    ctx.fillStyle = cols.rimHi;
-    ctx.fillRect(3, ty + 3, this.width - 6, 2);
-    ctx.fillRect(3, ty + 3, 2, th - 6);
-
-    // Inner rim drop shadow onto the soil
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.fillRect(rw, ty + rw, this.width - rw * 2, 3);
-    ctx.fillRect(rw, ty + rw, 3, th - rw);
-  }
-
-  // 3D Tilted Planter Box Facade & Base (Дно и передняя грань горшка, дающая эффект наклона)
-  drawTiltedPlanterBase() {
-    const ctx = this.ctx;
-    const by = this.trayBottom;
-    const cols = this.getThemeColors();
-    const rw = 12;
-
-    // Bottom front rim
-    ctx.fillStyle = cols.rimDark;
+    // Front Bottom Rim
+    ctx.fillStyle = cols.trayRim;
     ctx.fillRect(0, by - rw, this.width, rw);
-    ctx.fillStyle = cols.rimMid;
-    ctx.fillRect(2, by - rw + 2, this.width - 4, rw - 4);
-    ctx.fillStyle = cols.rimHi;
-    ctx.fillRect(3, by - rw + 3, this.width - 6, 2);
+    ctx.fillStyle = cols.trayHi;
+    ctx.fillRect(2, by - rw + 1, this.width - 4, 1);
 
-    // Tilted front facade face of the planter box (передняя грань горшка)
+    // 3D Tilted Front Facade of the Grow Tray (с вертикальными ребрами жесткости как на фото)
     const facadeH = this.height - by; // ~26px
 
-    // Deep shadow right underneath the protruding rim
     ctx.fillStyle = cols.facadeDark;
     ctx.fillRect(0, by, this.width, facadeH);
 
-    // Horizontal wooden plank / ceramic texture on front face
     ctx.fillStyle = cols.facadePlank;
-    ctx.fillRect(2, by + 3, this.width - 4, Math.floor(facadeH * 0.45));
-    ctx.fillRect(2, by + Math.floor(facadeH * 0.55), this.width - 4, Math.floor(facadeH * 0.35));
+    ctx.fillRect(0, by + 2, this.width, facadeH - 4);
 
-    // Plank seam / groove
-    ctx.fillStyle = '#080503';
-    ctx.fillRect(0, by + Math.floor(facadeH * 0.5), this.width, 2);
+    // Vertical agro-ribs spaced across front container (бороздки пластикового лотка)
+    for (let rx = 10; rx < this.width - 10; rx += 7) {
+      ctx.fillStyle = cols.trayRib;
+      ctx.fillRect(rx, by + 2, 2, facadeH - 4);
+      ctx.fillStyle = cols.trayHi;
+      ctx.fillRect(rx + 2, by + 2, 1, facadeH - 4);
+    }
 
-    // Corner brackets / rivets for planter box
-    ctx.fillStyle = '#1c1c24';
-    ctx.fillRect(4, by + 4, 3, 3);
-    ctx.fillRect(this.width - 7, by + 4, 3, 3);
-    ctx.fillStyle = '#6a6a78';
-    ctx.fillRect(5, by + 5, 1, 1);
-    ctx.fillRect(this.width - 6, by + 5, 1, 1);
-
-    // Bottom cast shadow on table
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    // Bottom cast shadow on tabletop
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
     ctx.fillRect(0, this.height - 3, this.width, 3);
   }
 
-  // Draw chunky 2px pixel blades tailored per Tray Skin
-  drawSproutBlades() {
+  // Draw authentic microgreens matching user reference photos with Day/Sunset/Night lighting
+  drawMicrogreenCanopy() {
     const ctx = this.ctx;
 
-    // Color ramps per skin [Root, Mid, Tip, Leaf]
-    const skinSproutPalettes = {
-      wheatgrass: [
-        ['#1f4f29', '#37946e', '#6abe30'],
-        ['#265c32', '#4fa35c', '#7ecb38'],
-        ['#2c6e3b', '#55a95f', '#99e550'],
-        ['#337c41', '#5cb25f', '#b8f06a']
-      ],
-      sunflower: [
-        ['#2b5c28', '#4b9e42', '#80d64f', '#fbf236'],
-        ['#336e30', '#5cb24d', '#99e550', '#fbf236'],
-        ['#3b8038', '#6dc458', '#b2f060', '#ffffff'],
-        ['#439440', '#7fd663', '#cbfa78', '#ffffff']
-      ],
-      wheat: [
-        ['#523a1a', '#8c622a', '#d9a066', '#fbf236'],
-        ['#60441e', '#a07230', '#df7126', '#fbf236'],
-        ['#6e4e22', '#b48236', '#eeb678', '#ffffff'],
-        ['#7c5826', '#c8923c', '#fbf236', '#ffffff']
-      ],
-      broccoli: [
-        ['#123820', '#1f5230', '#2d7a46', '#37946e'],
-        ['#164426', '#25623a', '#348e52', '#43ab64'],
-        ['#1a502c', '#2b7244', '#3ba25e', '#4fc474'],
-        ['#1e5c32', '#31824e', '#42b66a', '#5fdd84']
-      ],
-      alfalfa: [
-        ['#224d26', '#3d8244', '#6abe30', '#99e550'],
-        ['#285c2c', '#489650', '#7ecb38', '#b8f06a'],
-        ['#2e6b32', '#53aa5c', '#92d840', '#cbfa78'],
-        ['#347a38', '#5ebe68', '#a6e548', '#dcfc88']
-      ],
-      radish: [
-        ['#2e1424', '#5e1e4a', '#ac3232', '#d77bba'],
-        ['#38182c', '#72245a', '#c2384c', '#e48ec8'],
-        ['#421c34', '#862a6a', '#d94266', '#f2a2d6'],
-        ['#4c203c', '#9a307a', '#f04c80', '#ffffff']
-      ]
+    // Foliage lighting palettes per plant type & time of day [Stem, LeafDark, LeafMain, LeafHighlight]
+    const microgreenLighting = {
+      sunflower: {
+        day:    { stem: '#76b85e', dark: '#2e6b28', main: '#48a83e', hi: '#7cd85a' },
+        sunset: { stem: '#9a7442', dark: '#523622', main: '#8a5a2e', hi: '#df7126' }, // Warm golden-hour glow
+        night:  { stem: '#224832', dark: '#12261a', main: '#1c3c28', hi: '#34724c' }  // Moonlit deep emerald
+      },
+      broccoli: {
+        day:    { stem: '#82c274', dark: '#1e542e', main: '#2f8448', hi: '#4cc274' },
+        sunset: { stem: '#9c6a46', dark: '#442832', main: '#784242', hi: '#c25c34' },
+        night:  { stem: '#1a3c2c', dark: '#0c1e16', main: '#142e22', hi: '#224c38' }
+      },
+      radish: {
+        day:    { stem: '#b2246c', dark: '#3d1630', main: '#6e2456', hi: '#c43282' },
+        sunset: { stem: '#c8325a', dark: '#4c182c', main: '#822248', hi: '#e45252' },
+        night:  { stem: '#4c1232', dark: '#1c0a18', main: '#2e1026', hi: '#5c1e4c' }
+      },
+      alfalfa: {
+        day:    { stem: '#8ed480', dark: '#245e2c', main: '#3ea24a', hi: '#6ee27a' },
+        sunset: { stem: '#aa824c', dark: '#4c3822', main: '#825c32', hi: '#d88e3c' },
+        night:  { stem: '#20422c', dark: '#102216', main: '#183422', hi: '#2c5a3c' }
+      },
+      wheat: {
+        day:    { stem: '#8c622a', dark: '#6e4c1e', main: '#c28834', hi: '#fbf236' },
+        sunset: { stem: '#a45a26', dark: '#7c3c1a', main: '#d8682a', hi: '#f89832' },
+        night:  { stem: '#2c2216', dark: '#1c160e', main: '#382a1a', hi: '#5a442a' }
+      },
+      wheatgrass: {
+        day:    { stem: '#3d9451', dark: '#265c32', main: '#4fa35c', hi: '#99e550' },
+        sunset: { stem: '#8a6234', dark: '#4c3222', main: '#7c4e2c', hi: '#df7126' },
+        night:  { stem: '#1e3c2c', dark: '#0e1e16', main: '#183022', hi: '#2c5840' }
+      }
     };
 
-    const curPal = skinSproutPalettes[this.traySkin] || skinSproutPalettes.wheatgrass;
+    const skinSet = microgreenLighting[this.traySkin] || microgreenLighting.wheatgrass;
+    const p = skinSet[this.theme] || skinSet.day;
 
     for (const b of this.blades) {
-      let pal = curPal[b.colorTier];
-      if (b.isGold) {
-        pal = ['#8a6f30', '#e4a024', '#fbf236', '#ffffff'];
-      }
-
       const rx = Math.floor(b.rootX);
       const ry = Math.floor(b.rootY);
       const tx = Math.floor(b.rootX + b.tipX);
       const ty = Math.floor(b.rootY + b.tipY);
-      const mx = Math.floor(b.rootX + b.tipX * 0.58);
-      const my = Math.floor(b.rootY + b.tipY * 0.58);
+      const mx = Math.floor(b.rootX + b.tipX * 0.55);
+      const my = Math.floor(b.rootY + b.tipY * 0.55);
 
-      // Root
-      ctx.fillStyle = pal[0];
-      ctx.fillRect(rx - 1, ry - 1, 2, 2);
+      // 1. Juicy plant stem
+      ctx.fillStyle = b.isGold ? '#a07230' : p.stem;
+      ctx.fillRect(rx, ry, 1, 2);
+      ctx.fillRect(mx, my, 1, 2);
 
-      // Mid stem
-      ctx.fillStyle = pal[1];
-      ctx.fillRect(mx - 1, my - 1, 2, 2);
-
-      // Tip / Leaves based on plant skin type
+      // 2. Leaves / Cotyledons based on real microgreen botany
       if (this.traySkin === 'sunflower') {
-        // Paired round cotyledon microgreen leaves at tip
-        ctx.fillStyle = pal[2];
-        ctx.fillRect(tx - 2, ty - 1, 2, 2);
-        ctx.fillRect(tx + 1, ty - 1, 2, 2);
-        ctx.fillStyle = pal[3];
-        ctx.fillRect(tx - 1, ty - 2, 3, 2);
-      } else if (this.traySkin === 'broccoli') {
-        // Curly cluster at tip
-        ctx.fillStyle = pal[2];
+        // Paired broad succulent cotyledon leaves (Photos 1)
+        ctx.fillStyle = b.isGold ? '#c28834' : p.dark;
+        ctx.fillRect(tx - 3, ty - 1, 7, 3);
+
+        ctx.fillStyle = b.isGold ? '#fbf236' : p.main;
+        ctx.fillRect(tx - 2, ty - 2, 5, 4);
+
+        ctx.fillStyle = b.isGold ? '#ffffff' : p.hi;
         ctx.fillRect(tx - 1, ty - 1, 3, 2);
-        ctx.fillStyle = pal[3];
-        ctx.fillRect(tx, ty - 2, 2, 1);
+
+        // Black sunflower seed hull clinging to leaf tip (as in Photo 1!)
+        if (b.hasSeedHull) {
+          ctx.fillStyle = '#111114';
+          ctx.fillRect(tx + 1, ty - 3, 2, 2);
+          ctx.fillStyle = '#6a6a74';
+          ctx.fillRect(tx + 1, ty - 3, 1, 1);
+        }
+      } else if (this.traySkin === 'broccoli') {
+        // Notched heart/butterfly cotyledon twin leaves (Photo 5)
+        ctx.fillStyle = b.isGold ? '#c28834' : p.dark;
+        ctx.fillRect(tx - 2, ty - 1, 5, 3);
+
+        ctx.fillStyle = b.isGold ? '#fbf236' : p.main;
+        ctx.fillRect(tx - 2, ty - 2, 2, 2);
+        ctx.fillRect(tx + 1, ty - 2, 2, 2);
+
+        ctx.fillStyle = b.isGold ? '#ffffff' : p.hi;
+        ctx.fillRect(tx - 1, ty - 1, 3, 1);
       } else if (this.traySkin === 'radish') {
-        // Magenta stem + purple double leaf
-        ctx.fillStyle = pal[2];
-        ctx.fillRect(tx - 2, ty - 1, 2, 2);
-        ctx.fillRect(tx + 1, ty - 1, 2, 2);
-        ctx.fillStyle = pal[3];
-        ctx.fillRect(tx, ty - 2, 1, 1);
+        // Beetroot-magenta stem + purple-wine heart leaves (Photo 3)
+        ctx.fillStyle = b.isGold ? '#c28834' : p.dark;
+        ctx.fillRect(tx - 2, ty - 1, 5, 3);
+
+        ctx.fillStyle = b.isGold ? '#fbf236' : p.main;
+        ctx.fillRect(tx - 2, ty - 2, 2, 2);
+        ctx.fillRect(tx + 1, ty - 2, 2, 2);
+
+        ctx.fillStyle = b.isGold ? '#ffffff' : p.hi;
+        ctx.fillRect(tx, ty - 1, 1, 1);
+      } else if (this.traySkin === 'alfalfa') {
+        // Airy fluffy rounded 2-lobed clover-like leaves (Photo 2)
+        ctx.fillStyle = b.isGold ? '#c28834' : p.dark;
+        ctx.fillRect(tx - 1, ty - 1, 4, 2);
+
+        ctx.fillStyle = b.isGold ? '#fbf236' : p.main;
+        ctx.fillRect(tx - 1, ty - 2, 3, 3);
+
+        ctx.fillStyle = b.isGold ? '#ffffff' : p.hi;
+        ctx.fillRect(tx, ty - 1, 1, 1);
       } else if (this.traySkin === 'wheat') {
         // Golden grain head
-        ctx.fillStyle = pal[2];
+        ctx.fillStyle = p.dark;
         ctx.fillRect(tx - 1, ty - 2, 2, 3);
-        ctx.fillStyle = pal[3];
-        ctx.fillRect(tx, ty - 3, 1, 1);
+        ctx.fillStyle = p.main;
+        ctx.fillRect(tx, ty - 3, 1, 2);
+        ctx.fillStyle = p.hi;
+        ctx.fillRect(tx, ty - 4, 1, 1);
       } else {
-        // Wheatgrass / Alfalfa crisp sharp blade tip
-        ctx.fillStyle = pal[2];
+        // Wheatgrass (Photo 4): dense vertical needle blades
+        ctx.fillStyle = b.isGold ? '#8a6f30' : p.dark;
+        ctx.fillRect(rx - 1, ry - 1, 2, 2);
+
+        ctx.fillStyle = b.isGold ? '#e4a024' : p.main;
+        ctx.fillRect(mx - 1, my - 1, 2, 2);
+
+        ctx.fillStyle = b.isGold ? '#fbf236' : p.hi;
         ctx.fillRect(tx - 1, ty - 1, 2, 2);
       }
 
+      // Morning Dew drop
       if (b.hasDew) {
-        ctx.fillStyle = (this.theme === 'night') ? '#5fcde4' : '#ffffff';
+        ctx.fillStyle = '#ffffff';
         ctx.fillRect(tx + 1, ty - 1, 1, 1);
       }
     }
   }
 
+  // Cheerful meadow flowers & clovers scattered through microgreens
   drawClovers() {
     const ctx = this.ctx;
-    const cols = this.getThemeColors();
 
     for (const cl of this.clovers) {
       const cx = Math.floor(cl.x);
       const cy = Math.floor(cl.y);
       const leafCount = cl.isFourLeaf ? 4 : 3;
 
-      ctx.fillStyle = cl.isFourLeaf ? '#99e550' : cols.clover;
+      ctx.fillStyle = cl.isFourLeaf ? '#99e550' : '#4fa35c';
       for (let i = 0; i < leafCount; i++) {
         const ang = cl.rotation + (i / leafCount) * Math.PI * 2;
         const lx = cx + Math.cos(ang) * (4 * cl.scale);
@@ -597,7 +708,7 @@ class PixelWheatgrassTray {
         ctx.fillRect(Math.floor(lx - 1.5), Math.floor(ly - 1.5), Math.round(3 * cl.scale), Math.round(3 * cl.scale));
       }
 
-      ctx.fillStyle = cl.isFourLeaf ? '#fbf236' : cols.cloverCore;
+      ctx.fillStyle = cl.isFourLeaf ? '#fbf236' : '#2c6e3b';
       ctx.fillRect(cx - 1, cy - 1, 2, 2);
     }
   }
