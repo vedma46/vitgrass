@@ -672,31 +672,34 @@ class TouchGrassApp {
     document.getElementById('squeeze-500-btn')?.addEventListener('click', () => this.exchangePoints(500, 65));
     document.getElementById('squeeze-2000-btn')?.addEventListener('click', () => this.exchangePoints(2000, 300));
 
-    // Telegram Stars Diamonds Pack purchases
-    document.getElementById('buy-stars-50-btn')?.addEventListener('click', () => this.buyStarsPack(50, 25));
-    document.getElementById('buy-stars-250-btn')?.addEventListener('click', () => this.buyStarsPack(250, 100));
-    document.getElementById('buy-stars-1000-btn')?.addEventListener('click', () => this.buyStarsPack(1000, 350));
+    // Telegram Stars Diamonds Pack purchases (муляж: щёлкают и дёргаются, но не начисляют)
+    document.getElementById('buy-stars-50-btn')?.addEventListener('click', (e) => this.jiggleStarsButton(e.currentTarget));
+    document.getElementById('buy-stars-250-btn')?.addEventListener('click', (e) => this.jiggleStarsButton(e.currentTarget));
+    document.getElementById('buy-stars-1000-btn')?.addEventListener('click', (e) => this.jiggleStarsButton(e.currentTarget));
 
     // Gems to Coins exchange
     document.getElementById('exchange-gem-coins-btn')?.addEventListener('click', () => this.exchangeGemsForCoins(10, 150));
   }
 
-  // Telegram Stars In-App Purchase Flow
-  buyStarsPack(gemsAmount, starsPrice) {
+  // Telegram Stars Button Jiggle & Click (муляж без начисления алмазов)
+  jiggleStarsButton(btn) {
     this.audio.unlock();
+    this.audio.playStemFlick(this.audio.ctx?.currentTime || 0, 0.5, 0.9);
+    this.audio.triggerHapticPulse(1.2);
 
-    // If running in Telegram WebApp with server-generated invoice, open native Stars invoice
-    if (window.Telegram?.WebApp?.openInvoice && false) {
-      // (When server endpoint is connected, call window.Telegram.WebApp.openInvoice(invoiceUrl))
+    if (btn) {
+      btn.style.transform = 'scale(1.2) rotate(-3deg)';
+      btn.style.borderColor = '#fbf236';
+      setTimeout(() => {
+        btn.style.transform = 'scale(0.9) rotate(3deg)';
+        setTimeout(() => {
+          btn.style.transform = 'none';
+          btn.style.borderColor = '';
+        }, 110);
+      }, 100);
     }
 
-    // Client-side Stars payment fulfillment
-    this.gems += gemsAmount;
-    this.audio.playGemChime();
-    this.audio.triggerHapticPulse(1.5);
-    this.saveState();
-    this.updateHUD();
-    this.showToast(`+${gemsAmount} АЛМАЗОВ ЗА ${starsPrice} ЗВЁЗД! ⭐`);
+    this.showToast('⭐ СКОРО В TELEGRAM STARS...');
   }
 
   // Exchange 10 Gems for 150 Coins
