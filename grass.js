@@ -28,7 +28,7 @@ class PixelWheatgrassTray {
 
     // Upgrades multipliers
     this.pointMultiplier = 1.0;
-    this.hasGoldenSprouts = false;
+    this.goldSproutLevel = 0;
     this.luckyCloverLevel = 0;
 
     // Microgreen Plants & Decorative Elements
@@ -234,7 +234,7 @@ class PixelWheatgrassTray {
       const baseLen = isSunflower ? (9 + Math.random() * 8) : (7 + Math.random() * 8);
       const stiffness = 0.042 + Math.random() * 0.022; // Softer natural return spring
       const damping = 0.915 + Math.random() * 0.025;   // High fluidity and velvety decay (feels like 120Hz ProMotion)
-      const isGold = this.hasGoldenSprouts && Math.random() < 0.08;
+      const isGold = this.goldSproutLevel > 0 && Math.random() < 0.06 * this.goldSproutLevel;
 
       // Sunflower seed shell stuck on top (14% chance on sunflower microgreens)
       const hasSeedHull = isSunflower && Math.random() < 0.14;
@@ -276,7 +276,7 @@ class PixelWheatgrassTray {
       this.clovers.push({
         x: 6 + Math.random() * (this.width - 12),
         y: this.trayTop + 8 + Math.random() * (lawnH - 16),
-        isFourLeaf: Math.random() < (0.2 + this.luckyCloverLevel * 0.15),
+        isFourLeaf: Math.random() < Math.min(0.95, 0.2 + this.luckyCloverLevel * 0.15),
         scale: 0.9 + Math.random() * 0.4,
         rotation: Math.random() * Math.PI * 2,
         vr: 0

@@ -144,8 +144,14 @@ html, body {
   display: flex;
   align-items: center;
   gap: 6px;
+  overflow: hidden;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
+
+/* Fixed badge widths: counter never stretches as the number grows */
+#touch-counter { width: 118px; }
+#coins-counter { width: 96px; }
+#gems-counter { width: 84px; }
 
 .coins-badge {
   border-color: #8a6f30;

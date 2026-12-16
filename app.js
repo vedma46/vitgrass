@@ -94,14 +94,34 @@ class TouchGrassApp {
     this.init();
   }
 
+  // Safe localStorage accessors — WebViews (Telegram) can throw or return
+  // corrupted data; a crash here used to leave a black empty screen.
+  lsGet(key, fallback = null) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+
+  lsGetJSON(key, fallback) {
+    try {
+      const v = JSON.parse(this.lsGet(key));
+      return v || fallback;
+    } catch (e) { return fallback; }
+  }
+
+  lsSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
   loadState() {
-    this.points = parseInt(localStorage.getItem('tg_points'), 10) || 0;
-    this.coins = parseInt(localStorage.getItem('tg_coins'), 10) || 0;
-    this.gems = parseInt(localStorage.getItem('tg_gems'), 10) || 0;
+    this.points = parseInt(this.lsGet('tg_points'), 10) || 0;
+    this.coins = parseInt(this.lsGet('tg_coins'), 10) || 0;
+    this.gems = parseInt(this.lsGet('tg_gems'), 10) || 0;
     this.field.touchCount = this.points;
 
     // Upgrades
-    this.upgrades = JSON.parse(localStorage.getItem('tg_upgrades')) || {
+    this.upgrades = this.lsGetJSON('tg_upgrades', null) || {
       dew: 0,        // +30% points per touch
       breeze: 0,     // passive points/sec
       goldSprout: 0, // chance of x6 golden blades
@@ -109,15 +129,15 @@ class TouchGrassApp {
     };
 
     // Living Metallic UI Skins
-    this.unlockedSkins = JSON.parse(localStorage.getItem('tg_unlocked_skins')) || {
+    this.unlockedSkins = this.lsGetJSON('tg_unlocked_skins', null) || {
       emerald: false,
       gold: false,
       aurora: false
     };
-    this.equippedSkin = localStorage.getItem('tg_equipped_skin') || 'none';
+    this.equippedSkin = this.lsGet('tg_equipped_skin', 'none');
 
     // Tray Skins
-    this.unlockedTraySkins = JSON.parse(localStorage.getItem('tg_unlocked_tray_skins')) || {
+    this.unlockedTraySkins = this.lsGetJSON('tg_unlocked_tray_skins', null) || {
       wheatgrass: true,
       sunflower: false,
       wheat: false,
@@ -125,10 +145,10 @@ class TouchGrassApp {
       alfalfa: false,
       radish: false
     };
-    this.equippedTraySkin = localStorage.getItem('tg_equipped_tray_skin') || 'wheatgrass';
+    this.equippedTraySkin = this.lsGet('tg_equipped_tray_skin', 'wheatgrass');
 
     // Persistent Theme of Day (Day / Sunset / Night)
-    this.currentTheme = localStorage.getItem('tg_theme') || 'day';
+    this.currentTheme = this.lsGet('tg_theme', 'day');
     this.field.setTheme(this.currentTheme);
     this.audio.setNight(this.currentTheme === 'night');
 
@@ -138,20 +158,20 @@ class TouchGrassApp {
   }
 
   saveState() {
-    localStorage.setItem('tg_points', this.points);
-    localStorage.setItem('tg_coins', this.coins);
-    localStorage.setItem('tg_gems', this.gems);
-    localStorage.setItem('tg_upgrades', JSON.stringify(this.upgrades));
-    localStorage.setItem('tg_unlocked_skins', JSON.stringify(this.unlockedSkins));
-    localStorage.setItem('tg_equipped_skin', this.equippedSkin);
-    localStorage.setItem('tg_unlocked_tray_skins', JSON.stringify(this.unlockedTraySkins));
-    localStorage.setItem('tg_equipped_tray_skin', this.equippedTraySkin);
-    localStorage.setItem('tg_theme', this.currentTheme || 'day');
+    this.lsSet('tg_points', this.points);
+    this.lsSet('tg_coins', this.coins);
+    this.lsSet('tg_gems', this.gems);
+    this.lsSet('tg_upgrades', JSON.stringify(this.upgrades));
+    this.lsSet('tg_unlocked_skins', JSON.stringify(this.unlockedSkins));
+    this.lsSet('tg_equipped_skin', this.equippedSkin);
+    this.lsSet('tg_unlocked_tray_skins', JSON.stringify(this.unlockedTraySkins));
+    this.lsSet('tg_equipped_tray_skin', this.equippedTraySkin);
+    this.lsSet('tg_theme', this.currentTheme || 'day');
   }
 
   applyUpgradesToField() {
     this.field.pointMultiplier = 1.0 + this.upgrades.dew * 0.3;
-    this.field.hasGoldenSprouts = this.upgrades.goldSprout > 0;
+    this.field.goldSproutLevel = this.upgrades.goldSprout || 0;
     this.field.luckyCloverLevel = this.upgrades.luckyClover || 0;
   }
 
@@ -575,14 +595,17 @@ class TouchGrassApp {
   }
 
   resetAllGameData() {
-    localStorage.removeItem('tg_points');
-    localStorage.removeItem('tg_coins');
-    localStorage.removeItem('tg_gems');
-    localStorage.removeItem('tg_upgrades');
-    localStorage.removeItem('tg_unlocked_skins');
-    localStorage.removeItem('tg_equipped_skin');
-    localStorage.removeItem('tg_unlocked_tray_skins');
-    localStorage.removeItem('tg_equipped_tray_skin');
+    try {
+      localStorage.removeItem('tg_points');
+      localStorage.removeItem('tg_coins');
+      localStorage.removeItem('tg_gems');
+      localStorage.removeItem('tg_upgrades');
+      localStorage.removeItem('tg_unlocked_skins');
+      localStorage.removeItem('tg_equipped_skin');
+      localStorage.removeItem('tg_unlocked_tray_skins');
+      localStorage.removeItem('tg_equipped_tray_skin');
+      localStorage.removeItem('tg_theme');
+    } catch (e) {}
 
     this.points = 0;
     this.coins = 0;
@@ -744,33 +767,33 @@ class TouchGrassApp {
         id: 'dew',
         name: 'Утренняя роса',
         desc: 'Капли росы дают +30% очков за каждое касание',
-        maxLevel: 5,
-        baseCost: 45,
-        costMult: 2.4
+        maxLevel: 10,
+        baseCost: 60,
+        costMult: 2.2
       },
       {
         id: 'breeze',
         name: 'Летний ветерок',
         desc: 'Авто-колыхание травы приносит пассивный доход очков/сек',
-        maxLevel: 5,
-        baseCost: 70,
-        costMult: 2.6
+        maxLevel: 10,
+        baseCost: 90,
+        costMult: 2.3
       },
       {
         id: 'goldSprout',
         name: 'Золотые ростки',
-        desc: 'Шанс появления золотых травинок с x6 очками',
-        maxLevel: 3,
-        baseCost: 140,
-        costMult: 2.4
+        desc: 'Золотые травинки дают x12 очков; +6% шанс за уровень',
+        maxLevel: 6,
+        baseCost: 160,
+        costMult: 2.5
       },
       {
         id: 'luckyClover',
         name: 'Клевер удачи',
-        desc: '4-листный клевер даёт супер-бонус очков и шанс монеты',
-        maxLevel: 3,
-        baseCost: 200,
-        costMult: 2.3
+        desc: '+15% шанс 4-листного клевера с супер-бонусом очков',
+        maxLevel: 6,
+        baseCost: 240,
+        costMult: 2.4
       }
     ];
 
