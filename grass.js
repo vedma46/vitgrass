@@ -90,87 +90,56 @@ class PixelWheatgrassTray {
   }
 
   getThemeColors() {
-    // Authentic ribbed black agro-tray matching microgreen photos + rich soil
+    // Rich green fertile microgreen soil & hydroponic agro-tray
     const skinThemes = {
       wheatgrass: {
-        soil: '#224828',
-        dither: ['#1c3d22', '#28542f', '#32683a'],
-        blotch: ['#224c28', '#387342'],
-        trayRim: '#101214',
-        trayRib: '#1a1d22',
-        trayHi: '#2c3138',
-        facadeDark: '#08090a',
-        facadePlank: '#14161a'
+        soil: '#1c3e22',
+        dither: ['#244e2c', '#2e6238', '#3a7846', '#4a8e58'],
+        blotch: ['#224c28', '#387342']
       },
       sunflower: {
-        soil: '#2c4228',
-        dither: ['#243820', '#345030', '#42623d'],
-        blotch: ['#2a4025', '#486842'],
-        trayRim: '#101214',
-        trayRib: '#1a1d22',
-        trayHi: '#2c3138',
-        facadeDark: '#08090a',
-        facadePlank: '#14161a'
+        soil: '#1e4226',
+        dither: ['#265230', '#32683c', '#3e7e4a', '#4e945c'],
+        blotch: ['#264e2c', '#3c7a42']
       },
       wheat: {
-        soil: '#4a361c',
-        dither: ['#3e2c16', '#584022', '#6c4e2a'],
-        blotch: ['#4e381e', '#7a5a32'],
-        trayRim: '#28140c',
-        trayRib: '#3e2014',
-        trayHi: '#5c3220',
-        facadeDark: '#1a0c08',
-        facadePlank: '#2e1810'
+        soil: '#223c20',
+        dither: ['#2a4c28', '#366034', '#467642', '#588e54'],
+        blotch: ['#2e4e2c', '#4a6e42']
       },
       broccoli: {
-        soil: '#183824',
-        dither: ['#122e1c', '#1e442c', '#265437'],
-        blotch: ['#1a3e26', '#2d5e3e'],
-        trayRim: '#101214',
-        trayRib: '#1a1d22',
-        trayHi: '#2c3138',
-        facadeDark: '#08090a',
-        facadePlank: '#14161a'
+        soil: '#1a3a20',
+        dither: ['#224a2a', '#2c5e34', '#387240', '#488c52'],
+        blotch: ['#1e4626', '#346c3e']
       },
       alfalfa: {
-        soil: '#224026',
-        dither: ['#1c361e', '#2a4c2f', '#365e3b'],
-        blotch: ['#224226', '#3c6642'],
-        trayRim: '#181a1c',
-        trayRib: '#24282c',
-        trayHi: '#383e44',
-        facadeDark: '#0c0e10',
-        facadePlank: '#1c2024'
+        soil: '#1c3e24',
+        dither: ['#244e2e', '#30643a', '#3e7c48', '#4e965a'],
+        blotch: ['#224a2c', '#387444']
       },
       radish: {
-        soil: '#32162a',
-        dither: ['#281222', '#3c1a32', '#4c2240'],
-        blotch: ['#32162a', '#542646'],
-        trayRim: '#0e1012',
-        trayRib: '#16191c',
-        trayHi: '#262a2e',
-        facadeDark: '#08080a',
-        facadePlank: '#121416'
+        soil: '#1e3824',
+        dither: ['#26462e', '#32583a', '#406c4a', '#50845c'],
+        blotch: ['#243c2c', '#385e44']
       }
     };
 
     const s = skinThemes[this.traySkin] || skinThemes.wheatgrass;
 
     // Header background colors per Time of Day
-    // День = тёплый, солнечный, яркий золотисто-лазурный утренний период
     const timeHeaders = {
       day: {
-        headerBg: '#dfa838',     // Amarelo solar quente
-        headerBorder: '#fbf236', // Borda dourada viva
+        headerBg: '#dfa838',     // Тёплый солнечный золотой фон
+        headerBorder: '#fbf236', // Золотая кайма
         ditherCol: '#c8922a'
       },
       sunset: {
-        headerBg: '#421a30',     // Закатный глубокий сливовый/пурпурный
+        headerBg: '#421a30',     // Закатный сливовый/пурпурный
         headerBorder: '#642442',
         ditherCol: '#301222'
       },
       night: {
-        headerBg: '#1b415a',     // Ночной глубокий синий (как на скриншоте)
+        headerBg: '#1b415a',     // Ночной глубокий синий
         headerBorder: '#2c6284',
         ditherCol: '#143144'
       }
@@ -181,6 +150,11 @@ class PixelWheatgrassTray {
       headerBg: tCols.headerBg,
       headerBorder: tCols.headerBorder,
       headerDither: tCols.ditherCol,
+      trayRim: '#121416',
+      trayRib: '#1c2024',
+      trayHi: '#2e343a',
+      facadeDark: '#0a0c0e',
+      facadePlank: '#161a1e',
       ...s
     };
   }
@@ -520,63 +494,45 @@ class PixelWheatgrassTray {
     this.drawDewSparkles();
   }
 
-  // Wooden Tray Frame & Ribbed Agro-Tray (коричневая рама + агролоток под травой)
+  // Ribbed Agro-Tray & Beveled Container Rim
   drawRibbedAgroTray() {
     const ctx = this.ctx;
     const ty = this.trayTop;
     const by = this.trayBottom;
     const cols = this.getThemeColors();
-    const rw = 12;
+    const rw = 8;
 
-    // 1. Broad Wooden Brown Frame (#2e1e12) around the entire tray
-    const woodDark = '#180f09';
-    const woodMain = '#2e1e12';
-    const woodMid  = '#3d2818';
-    const woodHi   = '#4a321e';
+    // Outer tray bevel rims (drawn only along outer edges, leaving lush green soil clean!)
+    ctx.fillStyle = cols.trayRim;
+    ctx.fillRect(0, ty, this.width, rw);
+    ctx.fillRect(0, ty, rw, by - ty);
+    ctx.fillRect(this.width - rw, ty, rw, by - ty);
+    ctx.fillRect(0, by - rw, this.width, rw);
 
-    // Outer dark bezel
-    ctx.fillStyle = woodDark;
-    ctx.fillRect(0, ty, this.width, by - ty);
-
-    // Rich brown wooden planks
-    ctx.fillStyle = woodMain;
-    ctx.fillRect(2, ty + 2, this.width - 4, rw);
-    ctx.fillRect(2, ty + 2, rw, by - ty - 4);
-    ctx.fillRect(this.width - rw - 2, ty + 2, rw, by - ty - 4);
-    ctx.fillRect(2, by - rw - 2, this.width - 4, rw);
-
-    // Wood grain bevels & highlights
-    ctx.fillStyle = woodHi;
-    ctx.fillRect(3, ty + 3, this.width - 6, 1);
-    ctx.fillRect(3, ty + 3, 1, by - ty - 6);
-    ctx.fillStyle = woodMid;
-    ctx.fillRect(4, ty + 5, this.width - 8, 1);
-    ctx.fillRect(4, by - rw - 1, this.width - 8, 1);
-
-    // Inner bevel shadow where soil sits inside tray
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    ctx.fillRect(rw + 2, ty + rw + 2, this.width - (rw * 2 + 4), 2);
-    ctx.fillRect(rw + 2, ty + rw + 2, 2, (by - ty) - (rw * 2 + 4));
+    // Plastic gloss highlight lines
+    ctx.fillStyle = cols.trayHi;
+    ctx.fillRect(1, ty + 1, this.width - 2, 1);
+    ctx.fillRect(1, ty + 1, 1, by - ty - 2);
 
     // 2. 3D Tilted Front Facade of the Grow Tray (с вертикальными ребрами жесткости)
     const facadeH = this.height - by; // ~26px
 
-    ctx.fillStyle = woodDark;
+    ctx.fillStyle = cols.facadeDark;
     ctx.fillRect(0, by, this.width, facadeH);
 
-    ctx.fillStyle = woodMain;
+    ctx.fillStyle = cols.facadePlank;
     ctx.fillRect(0, by + 2, this.width, facadeH - 4);
 
     // Vertical agro-ribs spaced across front container (бороздки пластикового лотка)
     for (let rx = 10; rx < this.width - 10; rx += 7) {
-      ctx.fillStyle = woodDark;
+      ctx.fillStyle = cols.trayRib;
       ctx.fillRect(rx, by + 2, 2, facadeH - 4);
-      ctx.fillStyle = woodHi;
+      ctx.fillStyle = cols.trayHi;
       ctx.fillRect(rx + 2, by + 2, 1, facadeH - 4);
     }
 
     // Bottom cast shadow on tabletop
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
     ctx.fillRect(0, this.height - 3, this.width, 3);
   }
 
@@ -585,7 +541,6 @@ class PixelWheatgrassTray {
     const ctx = this.ctx;
 
     // Foliage lighting palettes per plant type & time of day [Stem, LeafDark, LeafMain, LeafHighlight]
-    // day = verdes quentes | night = verdes frios | sunset = cores do dia + luz laranja nas bordas (auto)
     const microgreenLighting = {
       sunflower: {
         day:    { stem: '#82b84e', dark: '#3a7a28', main: '#52b23e', hi: '#8ae05a' },
@@ -608,12 +563,12 @@ class PixelWheatgrassTray {
         night:  { stem: '#242c1c', dark: '#141a10', main: '#2e3a20', hi: '#4c5c34' }
       },
       wheatgrass: {
-        day:    { stem: '#5aa144', dark: '#316e2a', main: '#5cb83f', hi: '#a8e05a' },
-        night:  { stem: '#1e4a42', dark: '#0c201e', main: '#16382e', hi: '#2a6e58' }
+        day:    { stem: '#3d9451', dark: '#265c32', main: '#4fa35c', hi: '#99e550' },
+        night:  { stem: '#1e3c2c', dark: '#0e1e16', main: '#183022', hi: '#2c5840' }
       }
     };
 
-    // Sunset = mesma cor das folhas do dia, mas com luz laranja caindo nas bordas
+    // Sunset = golden hour amber rim glow
     for (const s of Object.values(microgreenLighting)) {
       s.sunset = { ...s.day, hi: '#f8a83e', stem: s.day.stem };
     }
@@ -621,19 +576,7 @@ class PixelWheatgrassTray {
     const skinSet = microgreenLighting[this.traySkin] || microgreenLighting.wheatgrass;
     const p = skinSet[this.theme] || skinSet.day;
 
-    // 1. Shadow Pass: dark soft pixel shadows cast by blades that spill over the brown wooden tray frame
-    ctx.fillStyle = 'rgba(10, 6, 4, 0.65)';
-    for (const b of this.blades) {
-      const tx = Math.floor(b.rootX + b.tipX);
-      const ty = Math.floor(b.rootY + b.tipY);
-
-      // Only blades overlapping the outer wooden rim cast visible 3D drop shadow
-      if (tx < 14 || tx > this.width - 14 || ty < this.trayTop + 12 || ty > this.trayBottom - 12) {
-        ctx.fillRect(tx + 1, ty + 2, 3, 2);
-      }
-    }
-
-    // 2. Leaf Pass: juicy green microgreens growing over and past the wooden rim closer to the viewer!
+    // Juicy green microgreens growing over and past the tray rim
     for (const b of this.blades) {
       const rx = Math.floor(b.rootX);
       const ry = Math.floor(b.rootY);
