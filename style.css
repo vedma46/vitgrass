@@ -446,8 +446,8 @@ html, body {
 }
 
 .carousel-bottom-card {
-  position: absolute;
-  bottom: 24px;
+  position: absolute !important;
+  bottom: 70px;
   left: 50%;
   transform: translateX(-50%);
   width: 88%;
@@ -749,4 +749,151 @@ html, body {
 .start-btn:active {
   transform: translate(3px, 3px);
   box-shadow: inset 0 0 0 1px #0a120c, 1px 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================
+   SPINNING PIXEL COIN (flip em passos, sensação de valor)
+   ========================================================== */
+.coin-ico {
+  display: inline-block;
+  transform-origin: center;
+  animation: coinSpin 1.6s steps(6) infinite;
+}
+
+@keyframes coinSpin {
+  0%   { transform: scaleX(1); }
+  50%  { transform: scaleX(-1); }
+  100% { transform: scaleX(1); }
+}
+
+/* ==========================================================
+   BOTTOM NAVIGATION BAR (estilo Arch Hero / Instagram)
+   ========================================================== */
+.bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 140;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  background: #0d1710;
+  border-top: 3px solid #22412b;
+  padding: 4px 6px 6px;
+  /* dither sutil no topo da barra */
+  background-image: repeating-conic-gradient(rgba(153, 229, 80, 0.05) 0% 25%, transparent 0% 50%);
+  background-size: 4px 4px;
+}
+
+.nav-btn {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  color: #6f8a76;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 0 2px;
+  cursor: pointer;
+  font-size: 5px;
+  letter-spacing: 0.5px;
+}
+
+.nav-btn svg {
+  display: block;
+}
+
+.nav-btn.active {
+  color: var(--accent-lime);
+}
+
+.nav-btn:active svg {
+  transform: translateY(1px);
+}
+
+/* Botão central grande — lote isométrico */
+.nav-home {
+  flex: 1.2;
+}
+
+.nav-home-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 44px;
+  margin-top: -18px;
+  background: #14261a;
+  border: 3px solid var(--accent-green);
+  box-shadow: 3px 3px 0 var(--shadow-hard);
+}
+
+.nav-home.active .nav-home-icon {
+  border-color: var(--accent-lime);
+  background: #1b3524;
+}
+
+/* ==========================================================
+   COMING SOON SCREEN (verde com dither xadrez)
+   ========================================================== */
+.soon-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 190;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-conic-gradient(#12281a 0% 25%, #0d1f13 0% 50%) 0 0 / 6px 6px,
+    #0d1f13;
+  transition: opacity 0.2s ease;
+}
+
+.soon-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.soon-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.soon-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 28px;
+  border: 3px solid var(--accent-green);
+  box-shadow: 5px 5px 0 var(--shadow-hard);
+  background: #0f1d13;
+}
+
+.soon-title {
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: var(--accent-lime);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.soon-sub {
+  font-size: 7px;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
+/* Botão destrutivo (reset) */
+.danger-btn {
+  background: #4d2525;
+  border-color: #ac3232;
+}
+
+.danger-btn:hover {
+  background: #6e2e2e;
 }

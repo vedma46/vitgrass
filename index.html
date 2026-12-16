@@ -30,44 +30,16 @@
 
             <div class="counter-badge coins-badge" id="coins-counter" title="Монеты с продажи сока (трать на апгрейды)">
               <span class="badge-icon">
-                <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg>
+                <svg viewBox="0 0 16 16" width="10" height="10" class="coin-ico" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg>
               </span>
               <span class="badge-num" id="coins-val">0</span>
             </div>
           </div>
 
           <div class="header-actions">
-            <!-- Tray Skins Carousel Button (Скины лотков) -->
-            <button class="icon-btn" id="tray-skins-toggle-btn" title="Скины лотков (подсолнух, брокколи, редис...)">
-              <span id="tray-skins-icon">
-                <svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges">
-                  <g fill="#99e550"><rect x="4" y="2" width="2" height="4"/><rect x="10" y="2" width="2" height="4"/><rect x="7" y="1" width="2" height="5"/></g>
-                  <g fill="#df7126"><rect x="2" y="7" width="12" height="7"/><rect x="1" y="6" width="14" height="2"/></g>
-                  <g fill="#fbf236"><rect x="4" y="9" width="8" height="2"/></g>
-                </svg>
-              </span>
-            </button>
-
-            <!-- Shop Button -->
-            <button class="icon-btn shop-btn" id="shop-toggle-btn" title="Магазин: соковыжималка, апгрейды, живой интерфейс">
-              <span id="shop-icon">
-                <svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="1" y="3" width="3" height="2"/><rect x="4" y="5" width="10" height="5"/><rect x="3" y="10" width="10" height="2"/><rect x="4" y="12" width="2" height="2"/><rect x="10" y="12" width="2" height="2"/></g><g fill="#ffffff"><rect x="6" y="6" width="2" height="2"/><rect x="9" y="6" width="2" height="2"/></g></svg>
-              </span>
-            </button>
-
-            <!-- SFX -->
-            <button class="icon-btn" id="sfx-toggle-btn" title="Звук травы (ТРРР-ВШШШ)">
-              <span id="sfx-icon"><svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="1" y="6" width="3" height="4"/><rect x="4" y="5" width="2" height="6"/><rect x="6" y="4" width="2" height="8"/><rect x="10" y="5" width="1" height="6"/><rect x="12" y="4" width="1" height="8"/><rect x="14" y="3" width="1" height="10"/></g></svg></span>
-            </button>
-
-            <!-- Music -->
-            <button class="icon-btn" id="music-toggle-btn" title="Медитативная музыка">
-              <span id="music-icon"><svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="8" y="3" width="2" height="8"/><rect x="8" y="3" width="5" height="2"/><rect x="5" y="10" width="5" height="3"/></g></svg></span>
-            </button>
-
-            <!-- Time of day -->
-            <button class="icon-btn" id="time-toggle-btn" title="День / Закат / Ночь">
-              <span id="time-icon"><svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/><rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="5" y="5" width="6" height="6"/></g></svg></span>
+            <!-- Settings gear: som, música, bônus de moedas, reset -->
+            <button class="icon-btn" id="settings-btn" title="Configurações">
+              <svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/><rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="5" y="5" width="6" height="6"/></g><g fill="#141f17"><rect x="7" y="7" width="2" height="2"/></g></svg>
             </button>
           </div>
         </div>
@@ -131,7 +103,7 @@
                   <div class="card-title">Малый шот (30 мл)</div>
                   <div class="card-sub">Отдать 100 очков &gt;&gt; Получить 10 монет</div>
                 </div>
-                <button class="pixel-btn action-btn" id="squeeze-100-btn">ЖАТЬ 10 <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
+                <button class="pixel-btn action-btn" id="squeeze-100-btn">ЖАТЬ 10 <svg viewBox="0 0 16 16" width="10" height="10" class="coin-ico" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
               </div>
 
               <div class="exchange-card highlight">
@@ -139,7 +111,7 @@
                   <div class="card-title">Бокал фреша (150 мл)</div>
                   <div class="card-sub">Отдать 500 очков &gt;&gt; Получить 60 монет (+10 бонус)</div>
                 </div>
-                <button class="pixel-btn action-btn" id="squeeze-500-btn">ЖАТЬ 60 <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
+                <button class="pixel-btn action-btn" id="squeeze-500-btn">ЖАТЬ 60 <svg viewBox="0 0 16 16" width="10" height="10" class="coin-ico" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
               </div>
 
               <div class="exchange-card jackpot">
@@ -147,7 +119,7 @@
                   <div class="card-title">Фермерский кувшин (1 л)</div>
                   <div class="card-sub">Отдать 2000 очков &gt;&gt; Получить 280 монет (+80 бонус)</div>
                 </div>
-                <button class="pixel-btn action-btn" id="squeeze-2000-btn">ЖАТЬ 280 <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
+                <button class="pixel-btn action-btn" id="squeeze-2000-btn">ЖАТЬ 280 <svg viewBox="0 0 16 16" width="10" height="10" class="coin-ico" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
               </div>
             </div>
 
@@ -169,6 +141,102 @@
           </div>
         </div>
       </div>
+
+      <!-- Time-of-day Carousel Screen (setas trocam dia/pôr-do-sol/noite, grátis) -->
+      <div class="tray-carousel-overlay hidden" id="time-carousel">
+        <button class="carousel-arrow-btn left" id="time-prev-btn" title="Período anterior">
+          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="8" y="2" width="2" height="12"/><rect x="6" y="4" width="2" height="8"/><rect x="4" y="6" width="2" height="4"/><rect x="2" y="7" width="2" height="2"/></g></svg>
+        </button>
+        <button class="carousel-arrow-btn right" id="time-next-btn" title="Próximo período">
+          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="6" y="2" width="2" height="12"/><rect x="8" y="4" width="2" height="8"/><rect x="10" y="6" width="2" height="4"/><rect x="12" y="7" width="2" height="2"/></g></svg>
+        </button>
+        <div class="carousel-bottom-card" id="time-card">
+          <div class="skin-card-header">
+            <div class="skin-card-title" id="time-card-title">DIA</div>
+            <button class="skin-card-close" id="time-close" title="Fechar"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="4"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg></button>
+          </div>
+          <div class="skin-card-sub" id="time-card-desc">Sol quente, luz amarela</div>
+          <div class="skin-card-action">
+            <button class="pixel-btn equipped" id="time-action-btn" disabled>ATIVO</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coming Soon Screen -->
+      <div class="soon-overlay hidden" id="soon-screen">
+        <button class="close-modal-btn soon-close" id="soon-close-btn"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="4"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg></button>
+        <div class="soon-box">
+          <svg viewBox="0 0 32 32" width="96" height="96" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="10" y="4" width="2" height="10"/><rect x="15" y="2" width="2" height="12"/><rect x="20" y="4" width="2" height="10"/><rect x="5" y="8" width="2" height="6"/><rect x="25" y="8" width="2" height="6"/></g><g fill="#6abe30"><rect x="6" y="16" width="20" height="4"/></g><g fill="#37946e"><rect x="8" y="20" width="16" height="8"/></g><g fill="#fbf236"><rect x="14" y="22" width="4" height="2"/><rect x="15" y="25" width="2" height="1"/></g></svg>
+          <div class="soon-title">EM BREVE</div>
+          <div class="soon-sub">Novidades a caminho do seu jardim</div>
+        </div>
+      </div>
+
+      <!-- Settings Screen -->
+      <div class="modal-overlay hidden" id="settings-screen">
+        <div class="pixel-modal">
+          <div class="modal-header">
+            <span class="modal-title">CONFIGURAÇÕES</span>
+            <button class="close-modal-btn" id="settings-close-btn"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="4"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg></button>
+          </div>
+          <div class="modal-content">
+            <div class="tab-pane active">
+              <div class="exchange-card">
+                <div class="card-info">
+                  <div class="card-title">Som do mato</div>
+                  <div class="card-sub">Trrr-vshhh das trocinhas ao deslizar</div>
+                </div>
+                <button class="pixel-btn" id="sfx-toggle-btn">ON</button>
+              </div>
+              <div class="exchange-card">
+                <div class="card-info">
+                  <div class="card-title">Música ambiente</div>
+                  <div class="card-sub">Chiptune meditativo de fundo</div>
+                </div>
+                <button class="pixel-btn" id="music-toggle-btn">ON</button>
+              </div>
+              <div class="exchange-card">
+                <div class="card-info">
+                  <div class="card-title">Bônus do jardineiro</div>
+                  <div class="card-sub">Resgatar recompensa em moedas de ouro</div>
+                </div>
+                <button class="pixel-btn" id="bonus-coins-btn">+333 <svg viewBox="0 0 16 16" width="10" height="10" class="coin-ico" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
+              </div>
+              <div class="exchange-card">
+                <div class="card-info">
+                  <div class="card-title">Recomeçar jardim</div>
+                  <div class="card-sub">Apaga todos os pontos, moedas e compras</div>
+                </div>
+                <button class="pixel-btn danger-btn" id="reset-game-btn">ZERAR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Bar (Arch Hero / Instagram style) -->
+      <nav class="bottom-nav">
+        <button class="nav-btn" id="nav-skins" title="Lotes / Skins">
+          <svg viewBox="0 0 16 16" width="18" height="18" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="4" y="2" width="2" height="4"/><rect x="10" y="2" width="2" height="4"/><rect x="7" y="1" width="2" height="5"/></g><g fill="#df7126"><rect x="2" y="7" width="12" height="7"/><rect x="1" y="6" width="14" height="2"/></g><g fill="#fbf236"><rect x="4" y="9" width="8" height="2"/></g></svg>
+          <span>LOTE</span>
+        </button>
+        <button class="nav-btn" id="nav-shop" title="Vitgrass-Centro">
+          <svg viewBox="0 0 16 16" width="18" height="18" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="1" y="3" width="3" height="2"/><rect x="4" y="5" width="10" height="5"/><rect x="3" y="10" width="10" height="2"/><rect x="4" y="12" width="2" height="2"/><rect x="10" y="12" width="2" height="2"/></g><g fill="#ffffff"><rect x="6" y="6" width="2" height="2"/><rect x="9" y="6" width="2" height="2"/></g></svg>
+          <span>LOJA</span>
+        </button>
+        <button class="nav-btn nav-home active" id="nav-home" title="Seu lote">
+          <span class="nav-home-icon"><svg viewBox="0 0 24 24" width="34" height="34" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="7" y="2" width="2" height="6"/><rect x="11" y="1" width="2" height="7"/><rect x="15" y="2" width="2" height="6"/><rect x="5" y="4" width="1" height="4"/><rect x="18" y="4" width="1" height="4"/></g><g fill="#6abe30"><rect x="4" y="8" width="16" height="3"/></g><g fill="#df7126"><rect x="5" y="11" width="14" height="3"/><rect x="7" y="14" width="10" height="3"/><rect x="9" y="17" width="6" height="2"/></g><g fill="#fbf236"><rect x="8" y="9" width="8" height="1"/></g></svg></span>
+          <span>LOTINHO</span>
+        </button>
+        <button class="nav-btn" id="nav-time" title="Dia / Pôr-do-sol / Noite">
+          <span id="nav-time-icon"><svg viewBox="0 0 16 16" width="18" height="18" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/><rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="5" y="5" width="6" height="6"/></g></svg></span>
+          <span>CEU</span>
+        </button>
+        <button class="nav-btn" id="nav-soon" title="Em breve">
+          <svg viewBox="0 0 16 16" width="18" height="18" style="shape-rendering:crispEdges"><g fill="#8a9b8e"><rect x="5" y="1" width="6" height="2"/><rect x="10" y="3" width="2" height="3"/><rect x="7" y="6" width="3" height="2"/><rect x="7" y="10" width="3" height="3"/></g></svg>
+          <span>SOON</span>
+        </button>
+      </nav>
 
       <!-- Click-to-start audio unlock banner -->
       <div class="audio-prompt-banner" id="audio-prompt">

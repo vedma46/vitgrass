@@ -2,7 +2,7 @@
 // Features: Shop, Squeezer Exchange, Upgrades, 3 Metallic Living UI skins, 6 Tray Skins Carousel, Touch Haptics
 
 // Единые пиксельные SVG-иконки (монета и трава одинаковые везде по игре)
-const ICO_COIN = '<svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg>';
+const ICO_COIN = '<svg viewBox="0 0 16 16" width="10" height="10" class="coin-ico" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg>';
 const ICO_HERB = '<svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#99e550"><rect x="2" y="8" width="2" height="6"/><rect x="5" y="5" width="2" height="9"/><rect x="8" y="7" width="2" height="7"/><rect x="11" y="9" width="2" height="5"/></g><g fill="#6abe30"><rect x="2" y="13" width="12" height="2"/></g></svg>';
 
 class TouchGrassApp {
@@ -171,6 +171,9 @@ class TouchGrassApp {
     this.initEvents();
     this.initShop();
     this.initTrayCarousel();
+    this.initTimeCarousel();
+    this.initSettings();
+    this.initNavigation();
     this.initQuotesRotation();
     this.startGameLoop();
     this.updateHUD();
@@ -199,37 +202,8 @@ class TouchGrassApp {
       moon: '<svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#cbdbfc"><rect x="5" y="3" width="4" height="10"/><rect x="3" y="5" width="4" height="6"/><rect x="7" y="5" width="2" height="6"/></g></svg>'
     };
 
-    // SFX Toggle
-    const sfxBtn = document.getElementById('sfx-toggle-btn');
-    sfxBtn?.addEventListener('click', () => {
-      this.audio.unlock();
-      const enabled = this.audio.toggleSfx();
-      document.getElementById('sfx-icon').innerHTML = enabled ? PIX.speakerOn : PIX.speakerOff;
-    });
-
-    // Music Toggle
-    const musicBtn = document.getElementById('music-toggle-btn');
-    musicBtn?.addEventListener('click', () => {
-      this.audio.unlock();
-      const enabled = this.audio.toggleMusic();
-      document.getElementById('music-icon').innerHTML = enabled ? PIX.noteOn : PIX.noteOff;
-    });
-
-    // Time of Day Toggle (Day -> Sunset -> Night)
-    const timeBtn = document.getElementById('time-toggle-btn');
-    const timeIcon = document.getElementById('time-icon');
-    const themes = ['day', 'sunset', 'night'];
-    const icons = { day: PIX.sun, sunset: PIX.sunset, night: PIX.moon };
-    let themeIdx = 0;
-
-    timeBtn?.addEventListener('click', () => {
-      this.audio.unlock();
-      themeIdx = (themeIdx + 1) % themes.length;
-      const theme = themes[themeIdx];
-      this.field.setTheme(theme);
-      this.audio.setNight(theme === 'night');
-      timeIcon.innerHTML = icons[theme];
-    });
+    this.PIX = PIX;
+    this.timeIcons = { day: PIX.sun, sunset: PIX.sunset, night: PIX.moon };
 
     // Coordinates mapping
     const getCanvasCoords = (clientX, clientY) => {
@@ -301,42 +275,39 @@ class TouchGrassApp {
     window.addEventListener('touchcancel', onEnd);
   }
 
+  // Abre a tela de skins de lote (carrossel)
+  openTrayCarousel() {
+    this.carouselActive = true;
+    this.field.carouselActive = true;
+    document.getElementById('tray-carousel')?.classList.remove('hidden');
+    const skin = this.traySkins[this.carouselIndex];
+    const isUnlocked = this.unlockedTraySkins[skin.id];
+    this.field.setTraySkin(skin.id, true);
+    this.audio.setSkinAudio(skin.id);
+    this.field.isLocked = !isUnlocked;
+    this.field.onLockedTouch = () => this.showLockedNotice();
+    this.updateCarouselCard();
+  }
+
+  closeTrayCarousel() {
+    this.carouselActive = false;
+    this.field.carouselActive = false;
+    document.getElementById('tray-carousel')?.classList.add('hidden');
+    this.field.setTraySkin(this.equippedTraySkin, false);
+    this.audio.setSkinAudio(this.equippedTraySkin);
+    this.field.isLocked = false;
+  }
+
   // Tray Skins Carousel Mode (треугольные стрелки по бокам + карточка внизу)
   initTrayCarousel() {
-    const overlay = document.getElementById('tray-carousel');
-    const toggleBtn = document.getElementById('tray-skins-toggle-btn');
     const prevBtn = document.getElementById('tray-prev-btn');
     const nextBtn = document.getElementById('tray-next-btn');
     const closeBtn = document.getElementById('tray-skin-close');
     const actionBtn = document.getElementById('tray-skin-action-btn');
 
-    toggleBtn?.addEventListener('click', () => {
-      this.audio.unlock();
-      this.carouselActive = !this.carouselActive;
-      this.field.carouselActive = this.carouselActive;
-      overlay?.classList.toggle('hidden', !this.carouselActive);
-      if (this.carouselActive) {
-        const skin = this.traySkins[this.carouselIndex];
-        const isUnlocked = this.unlockedTraySkins[skin.id];
-        this.field.setTraySkin(skin.id, true);
-        this.audio.setSkinAudio(skin.id);
-        this.field.isLocked = !isUnlocked;
-        this.field.onLockedTouch = () => this.showLockedNotice();
-        this.updateCarouselCard();
-      } else {
-        this.field.setTraySkin(this.equippedTraySkin, false);
-        this.audio.setSkinAudio(this.equippedTraySkin);
-        this.field.isLocked = false;
-      }
-    });
-
     closeBtn?.addEventListener('click', () => {
-      this.carouselActive = false;
-      this.field.carouselActive = false;
-      overlay?.classList.add('hidden');
-      this.field.setTraySkin(this.equippedTraySkin, false);
-      this.audio.setSkinAudio(this.equippedTraySkin);
-      this.field.isLocked = false;
+      this.closeTrayCarousel();
+      this.setNavActive('nav-home');
     });
 
     prevBtn?.addEventListener('click', () => {
@@ -389,6 +360,154 @@ class TouchGrassApp {
         this.showLockedNotice();
       }
     });
+  }
+
+  // ===== Bottom Navigation =====
+  setNavActive(id) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id)?.classList.add('active');
+  }
+
+  setThemeOfDay(theme) {
+    this.field.setTheme(theme);
+    this.audio.setNight(theme === 'night');
+    const el = document.getElementById('nav-time-icon');
+    if (el) el.innerHTML = this.timeIcons[theme] || this.timeIcons.day;
+  }
+
+  closeAllScreens(except) {
+    const hide = id => document.getElementById(id)?.classList.add('hidden');
+    if (except !== 'shop') hide('shop-modal');
+    if (except !== 'settings') hide('settings-screen');
+    if (except !== 'soon') hide('soon-screen');
+    if (except !== 'time') hide('time-carousel');
+    if (except !== 'skins' && this.carouselActive) this.closeTrayCarousel();
+  }
+
+  initNavigation() {
+    const show = id => document.getElementById(id)?.classList.remove('hidden');
+    const goHome = () => {
+      this.audio.unlock();
+      this.closeAllScreens();
+      this.setNavActive('nav-home');
+    };
+
+    document.getElementById('nav-home')?.addEventListener('click', goHome);
+    document.getElementById('nav-shop')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.closeAllScreens('shop');
+      this.renderUpgradesTab();
+      this.renderLivingUiTab();
+      show('shop-modal');
+      this.setNavActive('nav-shop');
+    });
+    document.getElementById('nav-skins')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.closeAllScreens('skins');
+      this.openTrayCarousel();
+      this.setNavActive('nav-skins');
+    });
+    document.getElementById('nav-time')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.closeAllScreens('time');
+      this.updateTimeCard();
+      show('time-carousel');
+      this.setNavActive('nav-time');
+    });
+    document.getElementById('nav-soon')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.closeAllScreens('soon');
+      show('soon-screen');
+      this.setNavActive('nav-soon');
+    });
+    document.getElementById('settings-btn')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.closeAllScreens('settings');
+      this.renderSettings();
+      show('settings-screen');
+    });
+    document.getElementById('settings-close-btn')?.addEventListener('click', goHome);
+    document.getElementById('soon-close-btn')?.addEventListener('click', goHome);
+  }
+
+  // Time-of-day carousel (troca grátis entre dia / pôr-do-sol / noite)
+  initTimeCarousel() {
+    this.timeModes = [
+      { id: 'day',    name: 'DIA',        desc: 'Sol quente, verde vivo e ceu amarelo' },
+      { id: 'sunset', name: 'PÔR DO SOL', desc: 'Luz alaranjada caindo sobre as folhas' },
+      { id: 'night',  name: 'NOITE',      desc: 'Azul profundo, grilos e brilho lunar' }
+    ];
+    this.timeIndex = Math.max(0, this.timeModes.findIndex(m => m.id === this.field.theme));
+
+    document.getElementById('time-prev-btn')?.addEventListener('click', () => {
+      this.timeIndex = (this.timeIndex + this.timeModes.length - 1) % this.timeModes.length;
+      this.applyTimeMode();
+    });
+    document.getElementById('time-next-btn')?.addEventListener('click', () => {
+      this.timeIndex = (this.timeIndex + 1) % this.timeModes.length;
+      this.applyTimeMode();
+    });
+    document.getElementById('time-close')?.addEventListener('click', () => {
+      document.getElementById('time-carousel')?.classList.add('hidden');
+      this.setNavActive('nav-home');
+    });
+  }
+
+  applyTimeMode() {
+    const m = this.timeModes[this.timeIndex];
+    this.setThemeOfDay(m.id);
+    this.updateTimeCard();
+    this.audio.triggerRustle(0.5, 0.9, false);
+  }
+
+  updateTimeCard() {
+    const m = this.timeModes[this.timeIndex];
+    const titleEl = document.getElementById('time-card-title');
+    const descEl = document.getElementById('time-card-desc');
+    if (titleEl) titleEl.textContent = m.name;
+    if (descEl) descEl.textContent = m.desc;
+  }
+
+  // Settings screen: toggles de som/música, bônus +333 moedas, reset total
+  initSettings() {
+    document.getElementById('sfx-toggle-btn')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.toggleSfx();
+      this.renderSettings();
+    });
+    document.getElementById('music-toggle-btn')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.toggleMusic();
+      this.renderSettings();
+    });
+    document.getElementById('bonus-coins-btn')?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.coins += 333;
+      this.saveState();
+      this.updateHUD();
+      this.updateCarouselCard();
+      this.audio.triggerRustle(1.0, 1.5, false);
+      this.showToast('+333 MOEDAS RESGATADAS!');
+    });
+    const resetBtn = document.getElementById('reset-game-btn');
+    resetBtn?.addEventListener('click', () => {
+      if (resetBtn.dataset.armed) {
+        delete resetBtn.dataset.armed;
+        resetBtn.textContent = 'ZERAR';
+        this.resetAllGameData();
+      } else {
+        resetBtn.dataset.armed = '1';
+        resetBtn.textContent = 'CERTEZA?';
+        setTimeout(() => { delete resetBtn.dataset.armed; resetBtn.textContent = 'ZERAR'; }, 3000);
+      }
+    });
+  }
+
+  renderSettings() {
+    const sfxBtn = document.getElementById('sfx-toggle-btn');
+    const musicBtn = document.getElementById('music-toggle-btn');
+    if (sfxBtn) { sfxBtn.textContent = this.audio.sfxEnabled ? 'ON' : 'OFF'; sfxBtn.classList.toggle('equipped', this.audio.sfxEnabled); }
+    if (musicBtn) { musicBtn.textContent = this.audio.musicEnabled ? 'ON' : 'OFF'; musicBtn.classList.toggle('equipped', this.audio.musicEnabled); }
   }
 
   showLockedNotice() {
@@ -491,21 +610,14 @@ class TouchGrassApp {
     }
   }
 
-  // Shop & Squeezer Exchange System
+  // Shop & Squeezer Exchange System (aberto pela bottom nav)
   initShop() {
     const shopModal = document.getElementById('shop-modal');
-    const openBtn = document.getElementById('shop-toggle-btn');
     const closeBtn = document.getElementById('close-shop-btn');
-
-    openBtn?.addEventListener('click', () => {
-      this.audio.unlock();
-      this.renderUpgradesTab();
-      this.renderLivingUiTab();
-      shopModal?.classList.remove('hidden');
-    });
 
     closeBtn?.addEventListener('click', () => {
       shopModal?.classList.add('hidden');
+      this.setNavActive('nav-home');
     });
 
     const tabBtns = document.querySelectorAll('.tab-btn');

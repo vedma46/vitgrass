@@ -160,9 +160,9 @@ class PixelWheatgrassTray {
     // День = тёплый, солнечный, яркий золотисто-лазурный утренний период
     const timeHeaders = {
       day: {
-        headerBg: '#3a84a6',     // Тёплый солнечный лазурный небосвод
-        headerBorder: '#d4a842', // Золотисто-солнечная кайма
-        ditherCol: '#2f708e'
+        headerBg: '#dfa838',     // Amarelo solar quente
+        headerBorder: '#fbf236', // Borda dourada viva
+        ditherCol: '#c8922a'
       },
       sunset: {
         headerBg: '#421a30',     // Закатный глубокий сливовый/пурпурный
@@ -563,38 +563,38 @@ class PixelWheatgrassTray {
     const ctx = this.ctx;
 
     // Foliage lighting palettes per plant type & time of day [Stem, LeafDark, LeafMain, LeafHighlight]
+    // day = verdes quentes | night = verdes frios | sunset = cores do dia + luz laranja nas bordas (auto)
     const microgreenLighting = {
       sunflower: {
-        day:    { stem: '#76b85e', dark: '#2e6b28', main: '#48a83e', hi: '#7cd85a' },
-        sunset: { stem: '#9a7442', dark: '#523622', main: '#8a5a2e', hi: '#df7126' }, // Warm golden-hour glow
-        night:  { stem: '#224832', dark: '#12261a', main: '#1c3c28', hi: '#34724c' }  // Moonlit deep emerald
+        day:    { stem: '#82b84e', dark: '#3a7a28', main: '#52b23e', hi: '#8ae05a' },
+        night:  { stem: '#1e4a3c', dark: '#0e241a', main: '#174030', hi: '#2a6e50' }
       },
       broccoli: {
-        day:    { stem: '#82c274', dark: '#1e542e', main: '#2f8448', hi: '#4cc274' },
-        sunset: { stem: '#9c6a46', dark: '#442832', main: '#784242', hi: '#c25c34' },
-        night:  { stem: '#1a3c2c', dark: '#0c1e16', main: '#142e22', hi: '#224c38' }
+        day:    { stem: '#8cc26a', dark: '#2a642e', main: '#3c9648', hi: '#62cc6a' },
+        night:  { stem: '#174336', dark: '#0a1e18', main: '#123429', hi: '#1e5a44' }
       },
       radish: {
         day:    { stem: '#b2246c', dark: '#3d1630', main: '#6e2456', hi: '#c43282' },
-        sunset: { stem: '#c8325a', dark: '#4c182c', main: '#822248', hi: '#e45252' },
-        night:  { stem: '#4c1232', dark: '#1c0a18', main: '#2e1026', hi: '#5c1e4c' }
+        night:  { stem: '#4c123a', dark: '#1a0a1c', main: '#2c1230', hi: '#542058' }
       },
       alfalfa: {
-        day:    { stem: '#8ed480', dark: '#245e2c', main: '#3ea24a', hi: '#6ee27a' },
-        sunset: { stem: '#aa824c', dark: '#4c3822', main: '#825c32', hi: '#d88e3c' },
-        night:  { stem: '#20422c', dark: '#102216', main: '#183422', hi: '#2c5a3c' }
+        day:    { stem: '#96d474', dark: '#2e6e2c', main: '#4cae44', hi: '#7ee26e' },
+        night:  { stem: '#1c4638', dark: '#0c2016', main: '#143828', hi: '#286648' }
       },
       wheat: {
         day:    { stem: '#8c622a', dark: '#6e4c1e', main: '#c28834', hi: '#fbf236' },
-        sunset: { stem: '#a45a26', dark: '#7c3c1a', main: '#d8682a', hi: '#f89832' },
-        night:  { stem: '#2c2216', dark: '#1c160e', main: '#382a1a', hi: '#5a442a' }
+        night:  { stem: '#242c1c', dark: '#141a10', main: '#2e3a20', hi: '#4c5c34' }
       },
       wheatgrass: {
-        day:    { stem: '#3d9451', dark: '#265c32', main: '#4fa35c', hi: '#99e550' },
-        sunset: { stem: '#8a6234', dark: '#4c3222', main: '#7c4e2c', hi: '#df7126' },
-        night:  { stem: '#1e3c2c', dark: '#0e1e16', main: '#183022', hi: '#2c5840' }
+        day:    { stem: '#5aa144', dark: '#316e2a', main: '#5cb83f', hi: '#a8e05a' },
+        night:  { stem: '#1e4a42', dark: '#0c201e', main: '#16382e', hi: '#2a6e58' }
       }
     };
+
+    // Sunset = mesma cor das folhas do dia, mas com luz laranja caindo nas bordas
+    for (const s of Object.values(microgreenLighting)) {
+      s.sunset = { ...s.day, hi: '#f8a83e', stem: s.day.stem };
+    }
 
     const skinSet = microgreenLighting[this.traySkin] || microgreenLighting.wheatgrass;
     const p = skinSet[this.theme] || skinSet.day;
@@ -687,6 +687,18 @@ class PixelWheatgrassTray {
       if (b.hasDew) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(tx + 1, ty - 1, 1, 1);
+      }
+    }
+
+    // Pôr-do-sol: luz dourada caindo — dither âmbar esparso sobre o topo do dossel
+    if (this.theme === 'sunset') {
+      ctx.fillStyle = 'rgba(248, 168, 62, 0.28)';
+      const litTop = this.trayTop;
+      const litH = (this.trayBottom - this.trayTop) * 0.45;
+      for (let y = litTop; y < litTop + litH; y += 3) {
+        for (let x = (y % 6 === 0 ? 0 : 3); x < this.width; x += 6) {
+          ctx.fillRect(x, y, 1, 1);
+        }
       }
     }
   }
