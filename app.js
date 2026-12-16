@@ -22,6 +22,9 @@ class TouchGrassApp {
     this.lastX = 0;
     this.lastY = 0;
     this.lastTime = performance.now();
+    this.lastInteractionTime = performance.now();
+    this.lastQuoteShownTime = performance.now() - 15000; // allow first gentle quote after idle
+    this.quoteVisible = true;
 
     // Persistent Economy State
     this.loadState();
@@ -228,6 +231,12 @@ class TouchGrassApp {
     const onStart = (clientX, clientY, isTouch = false) => {
       this.audio.unlock();
       this.isInteracting = true;
+      this.lastInteractionTime = performance.now();
+      // Gently hide zen quote while actively touching grass
+      if (this.quoteVisible && !this.toastActive && this.zenQuoteEl) {
+        this.zenQuoteEl.style.opacity = '0';
+        this.quoteVisible = false;
+      }
       const coords = getCanvasCoords(clientX, clientY);
 
       // 5-tap reset easter egg on the bottom of the tray (дно лотка)
@@ -244,6 +253,7 @@ class TouchGrassApp {
 
     const onMove = (clientX, clientY, isTouch = false) => {
       if (!this.isInteracting) return;
+      this.lastInteractionTime = performance.now();
       const coords = getCanvasCoords(clientX, clientY);
       const vx = coords.x - this.lastX;
       const vy = coords.y - this.lastY;
@@ -886,26 +896,54 @@ class TouchGrassApp {
   showToast(text, color = '#fbf236') {
     if (!this.zenQuoteEl) return;
     clearTimeout(this.toastTimer);
-    const orig = this.zenQuoteEl.textContent;
+    this.toastActive = true;
     this.zenQuoteEl.textContent = text;
     this.zenQuoteEl.style.color = color;
     this.zenQuoteEl.style.opacity = '1';
     this.toastTimer = setTimeout(() => {
-      this.zenQuoteEl.textContent = orig;
+      this.zenQuoteEl.style.opacity = '0';
       this.zenQuoteEl.style.color = '';
-    }, 2200);
+      this.toastActive = false;
+      this.quoteVisible = false;
+    }, 2400);
   }
 
+  // Rare, gentle ambient zen quotes appearing only during calm idle moments (3-5s after touching grass)
   initQuotesRotation() {
+    if (!this.zenQuoteEl) return;
+
+    // Initial warm welcome fades out after 4 seconds
+    setTimeout(() => {
+      if (!this.toastActive) {
+        this.zenQuoteEl.style.opacity = '0';
+        this.quoteVisible = false;
+      }
+    }, 4500);
+
+    // Idle check: triggers rarely (cooldown >= 30 seconds, idle pause >= 4 seconds)
     setInterval(() => {
-      if (!this.zenQuoteEl) return;
-      this.quoteIndex = (this.quoteIndex + 1) % this.quotes.length;
-      this.zenQuoteEl.style.opacity = '0';
-      setTimeout(() => {
+      if (!this.zenQuoteEl || this.toastActive || this.quoteVisible) return;
+      const now = performance.now();
+      const idleTime = now - (this.lastInteractionTime || 0);
+      const timeSinceLastQuote = now - (this.lastQuoteShownTime || 0);
+
+      // Trigger quote only if player has rested hands for 4+ seconds and at least 30s passed since last quote
+      if (idleTime >= 4200 && timeSinceLastQuote >= 30000) {
+        this.quoteIndex = (this.quoteIndex + 1) % this.quotes.length;
         this.zenQuoteEl.textContent = this.quotes[this.quoteIndex];
         this.zenQuoteEl.style.opacity = '1';
-      }, 300);
-    }, 9000);
+        this.quoteVisible = true;
+        this.lastQuoteShownTime = now;
+
+        // Gently hide after 5 seconds of calm reading
+        setTimeout(() => {
+          if (this.quoteVisible && !this.toastActive) {
+            this.zenQuoteEl.style.opacity = '0';
+            this.quoteVisible = false;
+          }
+        }, 5500);
+      }
+    }, 1500);
   }
 
   startGameLoop() {

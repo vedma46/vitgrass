@@ -807,7 +807,7 @@ html, body {
 }
 
 /* ==========================================================
-   BOTTOM NAVIGATION BAR (estilo Arch Hero / Instagram)
+   BOTTOM NAVIGATION BAR (Arch Hero / Instagram style)
    ========================================================== */
 .bottom-nav {
   position: absolute;
@@ -820,8 +820,7 @@ html, body {
   justify-content: space-around;
   background: #0d1710;
   border-top: 3px solid #22412b;
-  padding: 4px 6px 6px;
-  /* dither sutil no topo da barra */
+  padding: 6px 4px 8px;
   background-image: repeating-conic-gradient(rgba(153, 229, 80, 0.05) 0% 25%, transparent 0% 50%);
   background-size: 4px 4px;
 }
@@ -830,50 +829,60 @@ html, body {
   flex: 1;
   background: transparent;
   border: 0;
-  color: #6f8a76;
+  color: #81a886;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 6px 0 2px;
+  gap: 4px;
+  padding: 4px 0 2px;
   cursor: pointer;
-  font-size: 5px;
-  letter-spacing: 0.5px;
+  font-size: 7px;
+  letter-spacing: 0.8px;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000, 1px 1px 0 rgba(0, 0, 0, 0.85);
+  transition: all 0.15s ease;
 }
 
 .nav-btn svg {
   display: block;
+  filter: drop-shadow(2px 2px 0 #000);
 }
 
 .nav-btn.active {
   color: var(--accent-lime);
 }
 
+.nav-btn.active svg {
+  filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 4px rgba(153, 229, 80, 0.3));
+}
+
 .nav-btn:active svg {
   transform: translateY(1px);
 }
 
-/* Botão central grande — lote isométrico */
+/* Central Large Button: Isometric Grow Tray */
 .nav-home {
-  flex: 1.2;
+  flex: 1.25;
 }
 
 .nav-home-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 44px;
-  margin-top: -18px;
+  width: 58px;
+  height: 48px;
+  margin-top: -22px;
   background: #14261a;
   border: 3px solid var(--accent-green);
   box-shadow: 3px 3px 0 var(--shadow-hard);
+  transition: all 0.15s ease;
 }
 
 .nav-home.active .nav-home-icon {
   border-color: var(--accent-lime);
   background: #1b3524;
+  box-shadow: 4px 4px 0 var(--shadow-hard);
 }
 
 /* ==========================================================
