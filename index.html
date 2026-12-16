@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Touch Grass · Потрогай Траву</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -96,7 +97,7 @@
         <div class="carousel-bottom-card" id="tray-skin-card">
           <div class="skin-card-header">
             <div class="skin-card-title" id="tray-skin-title">КЛАССИЧЕСКИЙ ВИТГРАСС</div>
-            <button class="skin-card-close" id="tray-skin-close" title="Закрыть режим скинов">✕</button>
+            <button class="skin-card-close" id="tray-skin-close" title="Закрыть режим скинов"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="4"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg></button>
           </div>
           <div class="skin-card-sub" id="tray-skin-desc">Сочные ростки пшеницы в темном дубовом подносе</div>
           <div class="skin-card-action">
@@ -110,49 +111,49 @@
         <div class="pixel-modal">
           <div class="modal-header">
             <span class="modal-title">ВИТГРАСС-ЦЕНТР</span>
-            <button class="close-modal-btn" id="close-shop-btn">×</button>
+            <button class="close-modal-btn" id="close-shop-btn"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="4"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg></button>
           </div>
 
           <!-- Tabs -->
           <div class="shop-tabs">
-            <button class="tab-btn active" data-tab="juice">🥤 СОК</button>
-            <button class="tab-btn" data-tab="upgrades">⚡ АПГРЕЙДЫ</button>
-            <button class="tab-btn" data-tab="living-ui">✨ ЖИВОЙ UI</button>
+            <button class="tab-btn active" data-tab="juice"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#cbdbfc"><rect x="3" y="3" width="10" height="1"/><rect x="3" y="14" width="10" height="1"/><rect x="3" y="3" width="1" height="12"/><rect x="12" y="3" width="1" height="12"/></g><g fill="#6abe30"><rect x="4" y="7" width="8" height="7"/></g><g fill="#99e550"><rect x="4" y="5" width="8" height="2"/></g><g fill="#fbf236"><rect x="9" y="0" width="2" height="4"/></g></svg> СОК</button>
+            <button class="tab-btn" data-tab="upgrades"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="8" y="1" width="4" height="2"/><rect x="7" y="3" width="4" height="2"/><rect x="6" y="5" width="4" height="2"/><rect x="5" y="7" width="6" height="2"/><rect x="6" y="9" width="4" height="2"/><rect x="5" y="11" width="3" height="2"/><rect x="4" y="13" width="2" height="2"/></g></svg> АПГРЕЙДЫ</button>
+            <button class="tab-btn" data-tab="living-ui"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="7" y="1" width="2" height="4"/><rect x="7" y="11" width="2" height="4"/><rect x="1" y="7" width="4" height="2"/><rect x="11" y="7" width="4" height="2"/><rect x="6" y="6" width="4" height="4"/></g><g fill="#cbdbfc"><rect x="12" y="2" width="2" height="2"/></g></svg> ЖИВОЙ UI</button>
           </div>
 
           <div class="modal-content">
             <!-- Tab 1: Juice Squeezer Exchange -->
             <div class="tab-pane active" id="pane-juice">
-              <div class="pane-desc">ОТЖИМ СОКА ВИТГРАССА: МЕНЯЙ ОЧКИ ТРАВЫ 🌿 НА МОНЕТЫ 🪙</div>
+              <div class="pane-desc">ОТЖИМ СОКА ВИТГРАССА: МЕНЯЙ ОЧКИ ТРАВЫ НА МОНЕТЫ</div>
 
               <div class="exchange-card">
                 <div class="card-info">
                   <div class="card-title">Малый шот (30 мл)</div>
-                  <div class="card-sub">Отдать 100 🌿 → Получить 10 🪙</div>
+                  <div class="card-sub">Отдать 100 очков &gt;&gt; Получить 10 монет</div>
                 </div>
-                <button class="pixel-btn action-btn" id="squeeze-100-btn">ЖАТЬ 10 🪙</button>
+                <button class="pixel-btn action-btn" id="squeeze-100-btn">ЖАТЬ 10 <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
               </div>
 
               <div class="exchange-card highlight">
                 <div class="card-info">
                   <div class="card-title">Бокал фреша (150 мл)</div>
-                  <div class="card-sub">Отдать 500 🌿 → Получить 60 🪙 (+10 бонус)</div>
+                  <div class="card-sub">Отдать 500 очков &gt;&gt; Получить 60 монет (+10 бонус)</div>
                 </div>
-                <button class="pixel-btn action-btn" id="squeeze-500-btn">ЖАТЬ 60 🪙</button>
+                <button class="pixel-btn action-btn" id="squeeze-500-btn">ЖАТЬ 60 <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
               </div>
 
               <div class="exchange-card jackpot">
                 <div class="card-info">
                   <div class="card-title">Фермерский кувшин (1 л)</div>
-                  <div class="card-sub">Отдать 2000 🌿 → Получить 280 🪙 (+80 бонус)</div>
+                  <div class="card-sub">Отдать 2000 очков &gt;&gt; Получить 280 монет (+80 бонус)</div>
                 </div>
-                <button class="pixel-btn action-btn" id="squeeze-2000-btn">ЖАТЬ 280 🪙</button>
+                <button class="pixel-btn action-btn" id="squeeze-2000-btn">ЖАТЬ 280 <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg></button>
               </div>
             </div>
 
             <!-- Tab 2: Upgrades (Bought with Coins) -->
             <div class="tab-pane" id="pane-upgrades">
-              <div class="pane-desc">АПГРЕЙДЫ ПОДНОСА (ПОКУПАЮТСЯ ЗА МОНЕТЫ 🪙):</div>
+              <div class="pane-desc">АПГРЕЙДЫ ПОДНОСА (ПОКУПАЮТСЯ ЗА МОНЕТЫ):</div>
               <div id="upgrades-container">
                 <!-- Dynamically filled by app.js -->
               </div>
@@ -160,7 +161,7 @@
 
             <!-- Tab 3: Living UI Skins (Bought directly with Points!) -->
             <div class="tab-pane" id="pane-living-ui">
-              <div class="pane-desc">ЖИВОЙ ИНТЕРФЕЙС (ПОКУПАЕТСЯ НАПРЯМУЮ ЗА ОЧКИ ТРАВЫ 🌿):</div>
+              <div class="pane-desc">ЖИВОЙ ИНТЕРФЕЙС (ПОКУПАЕТСЯ НАПРЯМУЮ ЗА ОЧКИ ТРАВЫ):</div>
               <div id="living-ui-container">
                 <!-- Dynamically filled by app.js -->
               </div>

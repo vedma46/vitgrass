@@ -1,5 +1,10 @@
 // Main Controller & Game Loop for Touch Grass (Потрогай Траву)
 // Features: Shop, Squeezer Exchange, Upgrades, 3 Metallic Living UI skins, 6 Tray Skins Carousel, Touch Haptics
+
+// Единые пиксельные SVG-иконки (монета и трава одинаковые везде по игре)
+const ICO_COIN = '<svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg>';
+const ICO_HERB = '<svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#99e550"><rect x="2" y="8" width="2" height="6"/><rect x="5" y="5" width="2" height="9"/><rect x="8" y="7" width="2" height="7"/><rect x="11" y="9" width="2" height="5"/></g><g fill="#6abe30"><rect x="2" y="13" width="12" height="2"/></g></svg>';
+
 class TouchGrassApp {
   constructor() {
     this.canvas = document.getElementById('grass-canvas');
@@ -155,6 +160,14 @@ class TouchGrassApp {
   }
 
   init() {
+    // Telegram WebApp bridge for iOS Taptic Engine haptics
+    if (window.Telegram?.WebApp) {
+      try {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      } catch (e) {}
+    }
+
     this.initEvents();
     this.initShop();
     this.initTrayCarousel();
@@ -388,7 +401,7 @@ class TouchGrassApp {
     const descEl = document.getElementById('tray-skin-desc');
     if (descEl) {
       const orig = descEl.textContent;
-      descEl.textContent = '🔒 ЛОТОК ЗАБЛОКИРОВАН! КУПИТЕ ДЛЯ ПОГЛАЖИВАНИЯ';
+      descEl.textContent = 'ЛОТОК ЗАБЛОКИРОВАН! КУПИТЕ ДЛЯ ПОГЛАЖИВАНИЯ';
       descEl.style.color = '#ff6f6f';
       setTimeout(() => {
         descEl.textContent = orig;
@@ -440,7 +453,7 @@ class TouchGrassApp {
 
     if (this.zenQuoteEl) {
       const orig = this.zenQuoteEl.textContent;
-      this.zenQuoteEl.textContent = '♻️ СБРОС: ВСЁ НАЧАТО ЗАНОВО!';
+      this.zenQuoteEl.textContent = 'СБРОС: ВСЁ НАЧАТО ЗАНОВО!';
       this.zenQuoteEl.style.color = '#fbf236';
       setTimeout(() => {
         this.zenQuoteEl.textContent = orig;
@@ -463,7 +476,7 @@ class TouchGrassApp {
 
     if (actionBtn) {
       if (isEquipped) {
-        actionBtn.textContent = '● ВЫБРАНО';
+        actionBtn.textContent = 'ВЫБРАНО';
         actionBtn.className = 'pixel-btn equipped';
         actionBtn.disabled = true;
       } else if (isUnlocked) {
@@ -471,7 +484,7 @@ class TouchGrassApp {
         actionBtn.className = 'pixel-btn';
         actionBtn.disabled = false;
       } else {
-        actionBtn.textContent = `КУПИТЬ (${skin.cost} 🪙)`;
+        actionBtn.innerHTML = `КУПИТЬ ${skin.cost} ${ICO_COIN}`;
         actionBtn.className = 'pixel-btn';
         actionBtn.disabled = this.coins < skin.cost;
       }
@@ -519,7 +532,7 @@ class TouchGrassApp {
   exchangePoints(costPoints, rewardCoins) {
     if (this.points < costPoints) {
       this.audio.playStemFlick(this.audio.ctx?.currentTime || 0, 0.4, 0.5);
-      alert('Не хватает очков травы 🌿 для отжима сока!');
+      this.showToast('НЕ ХВАТАЕТ ОЧКОВ ТРАВЫ ДЛЯ ОТЖИМА СОКА!');
       return;
     }
 
@@ -586,7 +599,7 @@ class TouchGrassApp {
           <div class="upgrade-desc">${u.desc}</div>
         </div>
         <button class="pixel-btn" id="buy-upg-${u.id}" ${isMax || this.coins < cost ? 'disabled' : ''}>
-          ${isMax ? 'МАКС' : `${cost} 🪙`}
+          ${isMax ? 'МАКС' : `${cost} ${ICO_COIN}`}
         </button>
       `;
 
@@ -651,11 +664,11 @@ class TouchGrassApp {
       card.className = `skin-card ${isEquipped ? 'equipped' : ''}`;
       card.innerHTML = `
         <div class="card-info">
-          <div class="skin-name">${s.name} ${isEquipped ? '● НАДЕТО' : ''}</div>
+          <div class="skin-name">${s.name}${isEquipped ? ' [НАДЕТО]' : ''}</div>
           <div class="skin-desc">${s.desc}</div>
         </div>
         <button class="pixel-btn ${isEquipped ? 'equipped' : ''}" id="skin-btn-${s.id}">
-          ${isEquipped ? 'НАДЕТО' : (isUnlocked ? 'НАДЕТЬ' : `${s.cost} 🌿`)}
+          ${isEquipped ? 'НАДЕТО' : (isUnlocked ? 'НАДЕТЬ' : `${s.cost} ${ICO_HERB}`)}
         </button>
       `;
 
@@ -676,7 +689,7 @@ class TouchGrassApp {
           this.renderLivingUiTab();
           this.audio.triggerRustle(1.0, 1.5, false);
         } else {
-          alert('Не хватает очков травы 🌿 для покупки живого интерфейса!');
+          this.showToast('НЕ ХВАТАЕТ ОЧКОВ ТРАВЫ ДЛЯ ЖИВОГО ИНТЕРФЕЙСА!');
         }
       });
 
@@ -687,6 +700,20 @@ class TouchGrassApp {
   updateHUD() {
     if (this.pointsEl) this.pointsEl.textContent = this.points;
     if (this.coinsEl) this.coinsEl.textContent = this.coins;
+  }
+
+  // In-game pixel toast через плашку цитат (вместо системного alert)
+  showToast(text, color = '#fbf236') {
+    if (!this.zenQuoteEl) return;
+    clearTimeout(this.toastTimer);
+    const orig = this.zenQuoteEl.textContent;
+    this.zenQuoteEl.textContent = text;
+    this.zenQuoteEl.style.color = color;
+    this.zenQuoteEl.style.opacity = '1';
+    this.toastTimer = setTimeout(() => {
+      this.zenQuoteEl.textContent = orig;
+      this.zenQuoteEl.style.color = '';
+    }, 2200);
   }
 
   initQuotesRotation() {

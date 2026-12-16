@@ -187,19 +187,49 @@ class PixelAudioManager {
     }
   }
 
-  // Tactile micro-haptic vibration for mobile touchscreen (20% light pulse)
+  // Tactile micro-haptic vibration (поддерживает iPhone в Telegram через Taptic Engine и Android через Vibration API)
   triggerHapticPulse(speed) {
     const now = performance.now();
-    // Cooldown prevents muddy continuous buzz — gives distinct physical blade tick feel
-    if (now - this.lastVibrateTime < 50) return;
+    if (now - this.lastVibrateTime < 45) return;
     this.lastVibrateTime = now;
 
-    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+    // 1. Telegram WebApp HapticFeedback (нативно работает на iPhone через Taptic Engine!)
+    if (window.Telegram?.WebApp?.HapticFeedback) {
       try {
-        // Crisp 8ms micro-pulse for genuine blade resistance feel
-        navigator.vibrate(8);
+        window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+        return;
       } catch (e) {}
     }
+
+    // 2. Стандартный Web Vibration API (Android Chrome, Firefox)
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      try {
+        navigator.vibrate(8);
+        return;
+      } catch (e) {}
+    }
+
+    // 3. Акустический тактильный суб-импульс для динамика iPhone Safari (35 Гц)
+    if (this.ctx) {
+      try {
+        this.playTactileSubThump(now / 1000);
+      } catch (e) {}
+    }
+  }
+
+  // Сверхнизкий акустический толчок на катушку динамика для тактильного отклика в iOS Safari
+  playTactileSubThump(time) {
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(38, this.ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(15, this.ctx.currentTime + 0.02);
+    gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.02);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(this.ctx.currentTime);
+    osc.stop(this.ctx.currentTime + 0.025);
   }
 
   // Ambient gentle wind through leaves

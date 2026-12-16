@@ -30,7 +30,6 @@
 button, input, select, textarea {
   font-family: var(--pixel-font) !important;
   font-style: normal !important;
-  transform: none !important;
 }
 
 /* Clean straight pixel font across all badges and text */
@@ -110,11 +109,11 @@ html, body {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 10;
+  z-index: 145;
   padding: 8px 10px 4px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 86px;
   pointer-events: none;
 }
 
@@ -209,15 +208,15 @@ html, body {
   background: rgba(13, 22, 15, 0.9);
   border: 2px solid rgba(106, 190, 48, 0.45);
   box-shadow: 3px 3px 0 var(--shadow-hard);
-  padding: 10px 14px;
+  padding: 10px 8px;
   font-size: 8px;
   line-height: 1.8;
-  color: var(--text-main);
+  color: var(--text-muted);
   text-align: center;
   letter-spacing: 0.5px;
   transition: opacity 0.3s ease;
-  width: 90%;
-  max-width: 94%;
+  width: 78%;
+  max-width: 82%;
   min-height: 36px;
   display: flex;
   align-items: center;
@@ -225,90 +224,174 @@ html, body {
 }
 
 /* ==========================================================
-   LIVING PIXEL UI STYLES (МЕТАЛЛИЧЕСКИЕ БЛИКИ ПО КАДРАМ)
-   Мягкий, слабый, неконтрастный пиксельный металлический отблеск по рамке.
-   Без размытия, без ярких вспышек — интерфейс просто слегка оживает.
+   LIVING PIXEL UI STYLES (БЛИК БЕГАЕТ ПО КРУГУ РАМКИ)
+   Яркий пиксельный сегмент медленно путешествует по периметру
+   каждой рамки пошаговой анимацией (steps) — как блик на металле.
+   Маска оставляет только кольцо рамки, центр не заливает.
    ========================================================== */
 
-/* Style 1: Emerald Shimmer (Мягкий изумрудный металл) */
+@property --glint-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes glintOrbit {
+  to { --glint-a: 360deg; }
+}
+
+/* Shared ring geometry for all living-UI elements */
 .screen-frame.living-ui-emerald .counter-badge,
 .screen-frame.living-ui-emerald .icon-btn,
 .screen-frame.living-ui-emerald .pixel-btn,
 .screen-frame.living-ui-emerald .pixel-modal,
-.screen-frame.living-ui-emerald .carousel-bottom-card {
-  border: 3px solid transparent !important;
-  background: 
-    linear-gradient(var(--panel-bg), var(--panel-bg)) padding-box,
-    repeating-linear-gradient(135deg, #1e3822 0px, #1e3822 10px, #2a4f30 10px, #3d6e46 13px, #2a4f30 16px, #1e3822 16px, #1e3822 30px) border-box !important;
-  background-size: 100% 100%, 200% 200% !important;
-  animation: metallicGlintEmerald 3.2s steps(8) infinite !important;
-  box-shadow: 3px 3px 0 var(--shadow-hard) !important;
-}
-
-@keyframes metallicGlintEmerald {
-  0%   { background-position: 0 0, 0% 0%; }
-  100% { background-position: 0 0, 100% 100%; }
-}
-
-/* Style 2: Golden Sunbeam (Сдержанная тёплая бронза) */
+.screen-frame.living-ui-emerald .carousel-bottom-card,
+.screen-frame.living-ui-emerald .zen-quote,
+.screen-frame.living-ui-emerald .exchange-card,
+.screen-frame.living-ui-emerald .upgrade-card,
+.screen-frame.living-ui-emerald .skin-card,
 .screen-frame.living-ui-gold .counter-badge,
 .screen-frame.living-ui-gold .icon-btn,
 .screen-frame.living-ui-gold .pixel-btn,
 .screen-frame.living-ui-gold .pixel-modal,
-.screen-frame.living-ui-gold .carousel-bottom-card {
-  border: 3px solid transparent !important;
-  background: 
-    linear-gradient(var(--panel-bg), var(--panel-bg)) padding-box,
-    repeating-linear-gradient(135deg, #382812 0px, #382812 10px, #523c1c 10px, #74562c 13px, #523c1c 16px, #382812 16px, #382812 30px) border-box !important;
-  background-size: 100% 100%, 200% 200% !important;
-  animation: metallicGlintGold 3.2s steps(8) infinite !important;
-  box-shadow: 3px 3px 0 var(--shadow-hard) !important;
-}
-
-@keyframes metallicGlintGold {
-  0%   { background-position: 0 0, 0% 0%; }
-  100% { background-position: 0 0, 100% 100%; }
-}
-
-/* Style 3: Astral Aurora (Матовый тёмный титан) */
+.screen-frame.living-ui-gold .carousel-bottom-card,
+.screen-frame.living-ui-gold .zen-quote,
+.screen-frame.living-ui-gold .exchange-card,
+.screen-frame.living-ui-gold .upgrade-card,
+.screen-frame.living-ui-gold .skin-card,
 .screen-frame.living-ui-aurora .counter-badge,
 .screen-frame.living-ui-aurora .icon-btn,
 .screen-frame.living-ui-aurora .pixel-btn,
 .screen-frame.living-ui-aurora .pixel-modal,
-.screen-frame.living-ui-aurora .carousel-bottom-card {
-  border: 3px solid transparent !important;
-  background: 
-    linear-gradient(var(--panel-bg), var(--panel-bg)) padding-box,
-    repeating-linear-gradient(135deg, #1c2b36 0px, #1c2b36 8px, #264052 8px, #3a586e 11px, #42304c 11px, #4a2c3e 14px, #1c2b36 14px, #1c2b36 28px) border-box !important;
-  background-size: 100% 100%, 200% 200% !important;
-  animation: metallicGlintAurora 3.8s steps(10) infinite !important;
-  box-shadow: 3px 3px 0 var(--shadow-hard) !important;
+.screen-frame.living-ui-aurora .carousel-bottom-card,
+.screen-frame.living-ui-aurora .zen-quote,
+.screen-frame.living-ui-aurora .exchange-card,
+.screen-frame.living-ui-aurora .upgrade-card,
+.screen-frame.living-ui-aurora .skin-card {
+  position: relative;
 }
 
-@keyframes metallicGlintAurora {
-  0%   { background-position: 0 0, 0% 0%; }
-  100% { background-position: 0 0, 100% 100%; }
-}
-
-/* ==========================================================
-   PIXEL SHOP MODAL & SHEETS (Anchored at 1/3 tray height)
-   ========================================================== */
-.modal-overlay {
+.screen-frame.living-ui-emerald .counter-badge::after,
+.screen-frame.living-ui-emerald .icon-btn::after,
+.screen-frame.living-ui-emerald .pixel-btn::after,
+.screen-frame.living-ui-emerald .pixel-modal::after,
+.screen-frame.living-ui-emerald .carousel-bottom-card::after,
+.screen-frame.living-ui-emerald .zen-quote::after,
+.screen-frame.living-ui-emerald .exchange-card::after,
+.screen-frame.living-ui-emerald .upgrade-card::after,
+.screen-frame.living-ui-emerald .skin-card::after,
+.screen-frame.living-ui-gold .counter-badge::after,
+.screen-frame.living-ui-gold .icon-btn::after,
+.screen-frame.living-ui-gold .pixel-btn::after,
+.screen-frame.living-ui-gold .pixel-modal::after,
+.screen-frame.living-ui-gold .carousel-bottom-card::after,
+.screen-frame.living-ui-gold .zen-quote::after,
+.screen-frame.living-ui-gold .exchange-card::after,
+.screen-frame.living-ui-gold .upgrade-card::after,
+.screen-frame.living-ui-gold .skin-card::after,
+.screen-frame.living-ui-aurora .counter-badge::after,
+.screen-frame.living-ui-aurora .icon-btn::after,
+.screen-frame.living-ui-aurora .pixel-btn::after,
+.screen-frame.living-ui-aurora .pixel-modal::after,
+.screen-frame.living-ui-aurora .carousel-bottom-card::after,
+.screen-frame.living-ui-aurora .zen-quote::after,
+.screen-frame.living-ui-aurora .exchange-card::after,
+.screen-frame.living-ui-aurora .upgrade-card::after,
+.screen-frame.living-ui-aurora .skin-card::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  z-index: 100;
-  background: rgba(8, 14, 10, 0.85);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 10px;
-  padding-top: 25%; /* 1/3 height of the tray */
-  transition: opacity 0.2s ease;
+  inset: -3px;
+  padding: 3px;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  animation: glintOrbit 7s steps(56) infinite;
 }
 
-.modal-overlay.hidden {
-  opacity: 0;
-  pointer-events: none;
+/* Style 1: Emerald Shimmer (Изумрудный хром) */
+.screen-frame.living-ui-emerald .counter-badge,
+.screen-frame.living-ui-emerald .icon-btn,
+.screen-frame.living-ui-emerald .pixel-btn,
+.screen-frame.living-ui-emerald .pixel-modal,
+.screen-frame.living-ui-emerald .carousel-bottom-card,
+.screen-frame.living-ui-emerald .zen-quote,
+.screen-frame.living-ui-emerald .exchange-card,
+.screen-frame.living-ui-emerald .upgrade-card,
+.screen-frame.living-ui-emerald .skin-card {
+  border-color: #25502e !important;
+}
+
+.screen-frame.living-ui-emerald .counter-badge::after,
+.screen-frame.living-ui-emerald .icon-btn::after,
+.screen-frame.living-ui-emerald .pixel-btn::after,
+.screen-frame.living-ui-emerald .pixel-modal::after,
+.screen-frame.living-ui-emerald .carousel-bottom-card::after,
+.screen-frame.living-ui-emerald .zen-quote::after,
+.screen-frame.living-ui-emerald .exchange-card::after,
+.screen-frame.living-ui-emerald .upgrade-card::after,
+.screen-frame.living-ui-emerald .skin-card::after {
+  background: conic-gradient(from var(--glint-a),
+    #25502e 0deg, #25502e 285deg,
+    #57a047 300deg, #cdf29a 322deg, #57a047 342deg, #25502e 360deg);
+}
+
+/* Style 2: Golden Sunbeam (Тёплая бронза) */
+.screen-frame.living-ui-gold .counter-badge,
+.screen-frame.living-ui-gold .icon-btn,
+.screen-frame.living-ui-gold .pixel-btn,
+.screen-frame.living-ui-gold .pixel-modal,
+.screen-frame.living-ui-gold .carousel-bottom-card,
+.screen-frame.living-ui-gold .zen-quote,
+.screen-frame.living-ui-gold .exchange-card,
+.screen-frame.living-ui-gold .upgrade-card,
+.screen-frame.living-ui-gold .skin-card {
+  border-color: #5a4220 !important;
+}
+
+.screen-frame.living-ui-gold .counter-badge::after,
+.screen-frame.living-ui-gold .icon-btn::after,
+.screen-frame.living-ui-gold .pixel-btn::after,
+.screen-frame.living-ui-gold .pixel-modal::after,
+.screen-frame.living-ui-gold .carousel-bottom-card::after,
+.screen-frame.living-ui-gold .zen-quote::after,
+.screen-frame.living-ui-gold .exchange-card::after,
+.screen-frame.living-ui-gold .upgrade-card::after,
+.screen-frame.living-ui-gold .skin-card::after {
+  background: conic-gradient(from var(--glint-a),
+    #5a4220 0deg, #5a4220 285deg,
+    #b08430 300deg, #ffe98c 322deg, #b08430 342deg, #5a4220 360deg);
+}
+
+/* Style 3: Astral Aurora (Два блика: циан и маджента) */
+.screen-frame.living-ui-aurora .counter-badge,
+.screen-frame.living-ui-aurora .icon-btn,
+.screen-frame.living-ui-aurora .pixel-btn,
+.screen-frame.living-ui-aurora .pixel-modal,
+.screen-frame.living-ui-aurora .carousel-bottom-card,
+.screen-frame.living-ui-aurora .zen-quote,
+.screen-frame.living-ui-aurora .exchange-card,
+.screen-frame.living-ui-aurora .upgrade-card,
+.screen-frame.living-ui-aurora .skin-card {
+  border-color: #2a3c4e !important;
+}
+
+.screen-frame.living-ui-aurora .counter-badge::after,
+.screen-frame.living-ui-aurora .icon-btn::after,
+.screen-frame.living-ui-aurora .pixel-btn::after,
+.screen-frame.living-ui-aurora .pixel-modal::after,
+.screen-frame.living-ui-aurora .carousel-bottom-card::after,
+.screen-frame.living-ui-aurora .zen-quote::after,
+.screen-frame.living-ui-aurora .exchange-card::after,
+.screen-frame.living-ui-aurora .upgrade-card::after,
+.screen-frame.living-ui-aurora .skin-card::after {
+  background: conic-gradient(from var(--glint-a),
+    #2a3c4e 0deg,
+    #3f7fa8 18deg, #9be8fa 40deg, #3f7fa8 60deg,
+    #2a3c4e 80deg, #2a3c4e 200deg,
+    #8a4a9e 218deg, #f49ae8 240deg, #8a4a9e 260deg,
+    #2a3c4e 280deg, #2a3c4e 360deg);
 }
 
 /* ==========================================================
@@ -398,6 +481,10 @@ html, body {
   color: var(--text-muted);
   font-size: 14px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
 }
 
 .skin-card-close:hover {
@@ -422,7 +509,7 @@ html, body {
 .modal-overlay {
   position: absolute;
   inset: 0;
-  z-index: 100;
+  z-index: 200;
   background: rgba(8, 14, 10, 0.95);
   display: flex;
   align-items: stretch;
@@ -470,7 +557,10 @@ html, body {
   color: var(--text-main);
   font-size: 14px;
   cursor: pointer;
-  padding: 4px 12px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .close-modal-btn:hover {
@@ -504,11 +594,20 @@ html, body {
   border-bottom: 4px solid var(--accent-lime);
 }
 
-/* Modal Content & Panes */
+/* Modal Content & Panes — каждая вкладка это отдельный экран */
 .modal-content {
   padding: 14px;
   overflow-y: auto;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -583,7 +682,7 @@ html, body {
 .audio-prompt-banner {
   position: absolute;
   inset: 0;
-  z-index: 100;
+  z-index: 300;
   background: rgba(10, 18, 12, 0.9);
   display: flex;
   align-items: center;
