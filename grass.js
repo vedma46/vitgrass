@@ -689,6 +689,18 @@ class PixelWheatgrassTray {
     ctx.fillRect(1, ty + 1, this.width - 2, 1);
     ctx.fillRect(1, ty + 1, 1, by - ty - 2);
 
+    // Rounded outer corners: stepped pixel arc, restoring soil over the rim
+    if (this.baseTexture) {
+      const arc = [7, 4, 2, 1, 1];
+      for (let y = 0; y < arc.length; y++) {
+        const w = arc[y];
+        ctx.drawImage(this.baseTexture, 0, ty + y, w, 1, 0, ty + y, w, 1);
+        ctx.drawImage(this.baseTexture, this.width - w, ty + y, w, 1, this.width - w, ty + y, w, 1);
+        ctx.drawImage(this.baseTexture, 0, by - 1 - y, w, 1, 0, by - 1 - y, w, 1);
+        ctx.drawImage(this.baseTexture, this.width - w, by - 1 - y, w, 1, this.width - w, by - 1 - y, w, 1);
+      }
+    }
+
     // 2. 3D Tilted Front Facade of the Grow Tray (с вертикальными ребрами жесткости)
     const facadeH = this.height - by; // ~26px
 

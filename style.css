@@ -324,7 +324,10 @@ html, body {
     #2a3c4e 280deg, #2a3c4e 360deg;
 }
 
-/* Every chrome element gets the orbiting glint ring */
+/* Every chrome element gets the orbiting glint ring.
+   NOTE: only elements with real borders/panels — transparent .nav-btn/.tab-btn
+   would get a floating box ring. .carousel-arrow-btn keeps its own absolute
+   positioning (relative here would break it). */
 .screen-frame[class*="living-ui-"] .counter-badge,
 .screen-frame[class*="living-ui-"] .icon-btn,
 .screen-frame[class*="living-ui-"] .pixel-btn,
@@ -334,13 +337,14 @@ html, body {
 .screen-frame[class*="living-ui-"] .exchange-card,
 .screen-frame[class*="living-ui-"] .upgrade-card,
 .screen-frame[class*="living-ui-"] .skin-card,
-.screen-frame[class*="living-ui-"] .tab-btn,
-.screen-frame[class*="living-ui-"] .nav-btn,
 .screen-frame[class*="living-ui-"] .nav-home-icon,
 .screen-frame[class*="living-ui-"] .close-modal-btn,
-.screen-frame[class*="living-ui-"] .carousel-arrow-btn,
 .screen-frame[class*="living-ui-"] .prompt-box {
   position: relative;
+  border-color: var(--living-skin-border) !important;
+}
+
+.screen-frame[class*="living-ui-"] .carousel-arrow-btn {
   border-color: var(--living-skin-border) !important;
 }
 
@@ -353,8 +357,6 @@ html, body {
 .screen-frame[class*="living-ui-"] .exchange-card::after,
 .screen-frame[class*="living-ui-"] .upgrade-card::after,
 .screen-frame[class*="living-ui-"] .skin-card::after,
-.screen-frame[class*="living-ui-"] .tab-btn::after,
-.screen-frame[class*="living-ui-"] .nav-btn::after,
 .screen-frame[class*="living-ui-"] .nav-home-icon::after,
 .screen-frame[class*="living-ui-"] .close-modal-btn::after,
 .screen-frame[class*="living-ui-"] .carousel-arrow-btn::after,
@@ -363,6 +365,7 @@ html, body {
   position: absolute;
   inset: -3px;
   padding: 3px;
+  border-radius: inherit;
   pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -910,3 +913,71 @@ html, body {
 .danger-btn:hover {
   background: #6e2e2e;
 }
+
+/* ==========================================================
+   UI POLISH — rounded variety, one hard black shadow, color accents
+   ========================================================== */
+:root {
+  --accent-blue: #5fcde4;
+  --accent-deepblue: #3b5dc9;
+  --accent-violet: #a860f0;
+  --accent-red: #e04a3a;
+  --ui-shadow: 3px 3px 0 var(--shadow-hard);
+  --ui-shadow-pressed: 1px 1px 0 var(--shadow-hard);
+}
+
+/* --- Rounded corners (for variety, containers stay chunky & square) --- */
+.counter-badge { border-radius: 4px; }
+.icon-btn { border-radius: 5px; }
+.pixel-btn, .close-modal-btn, .start-btn { border-radius: 6px; }
+.exchange-card, .upgrade-card, .skin-card, .carousel-bottom-card { border-radius: 7px; }
+.zen-quote, .carousel-arrow-btn, .nav-btn { border-radius: 8px; }
+.nav-home-icon { border-radius: 9px; }
+.tab-btn { border-radius: 7px 7px 0 0; }
+.prompt-box, .soon-box { border-radius: 4px; }
+
+/* --- One black hard shadow under every chrome element --- */
+.pixel-btn { box-shadow: var(--ui-shadow); }
+.pixel-btn:active { box-shadow: var(--ui-shadow-pressed); }
+.carousel-bottom-card { box-shadow: inset 0 0 0 1px #0a120c, var(--ui-shadow); }
+.soon-box { box-shadow: var(--ui-shadow); }
+.prompt-box { box-shadow: inset 0 0 0 2px #0a120c, var(--ui-shadow), 0 0 25px rgba(106, 190, 48, 0.25); }
+.start-btn { box-shadow: inset 0 0 0 1px #0a120c, var(--ui-shadow); }
+.start-btn:active { box-shadow: inset 0 0 0 1px #0a120c, var(--ui-shadow-pressed); }
+.nav-home.active .nav-home-icon { box-shadow: var(--ui-shadow); }
+.close-modal-btn { box-shadow: var(--ui-shadow); }
+.close-modal-btn:active { transform: translate(1px, 1px); box-shadow: var(--ui-shadow-pressed); }
+
+/* --- Color accents: less mono-green, currency-coded chrome --- */
+/* Coins & gems badges tinted to their currency color */
+.coins-badge { border-color: #d99a1e !important; }
+.coins-badge .badge-num { color: var(--accent-gold); }
+.gems-badge { border-color: var(--accent-blue) !important; }
+.gems-badge .badge-num { color: var(--accent-blue); }
+
+/* Coin-priced action buttons get a warm gold frame */
+.exchange-card .pixel-btn:not(:disabled),
+.upgrade-card .pixel-btn:not(:disabled),
+.carousel-bottom-card .pixel-btn:not(:disabled) {
+  border-color: #d99a1e;
+}
+
+/* Per-tab active accent: juice=lime, upgrades=gold, style=violet, gems=blue */
+.tab-btn[data-tab="juice"].active { color: var(--accent-lime); border-bottom-color: var(--accent-lime); }
+.tab-btn[data-tab="upgrades"].active { color: var(--accent-gold); border-bottom-color: var(--accent-gold); }
+.tab-btn[data-tab="living-ui"].active { color: var(--accent-violet); border-bottom-color: var(--accent-violet); }
+.tab-btn[data-tab="gems"].active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+
+/* Per-nav active tint */
+#nav-shop.active { color: var(--accent-gold); }
+#nav-time.active { color: var(--accent-blue); }
+#nav-soon.active { color: var(--accent-violet); }
+
+/* Zen quote drifts cool blue instead of green */
+.zen-quote { border-color: rgba(95, 205, 228, 0.45); }
+
+/* Close buttons read as a red accent */
+.close-modal-btn { background: #3a2222; border-color: #7a3030; }
+
+/* Coming Soon box gets a violet frame */
+.soon-box { border-color: var(--accent-violet); }
