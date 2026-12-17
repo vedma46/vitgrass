@@ -665,8 +665,25 @@ class PixelWheatgrassTray {
     // 5. Morning Dew Sparkles
     this.drawDewSparkles();
 
+    // 5.5 Dark container corner caps — cover foliage leaking under the frame
+    this.drawCornerCaps();
+
     // 6. Wandering Butterfly Visitor (topmost — flies above the lawn)
     this.drawButterfly();
+  }
+
+  // Stepped dark wedges on the two bottom corners — looks like the container
+  // wall/frame edge so no greenery pokes out from under the rim at the corners
+  drawCornerCaps() {
+    const ctx = this.ctx;
+    const cols = this.getThemeColors();
+    const cap = [11, 9, 7, 5, 3, 2];
+    ctx.fillStyle = cols.facadeDark;
+    for (let y = 0; y < cap.length; y++) {
+      const w = cap[y];
+      ctx.fillRect(0, this.height - 1 - y, w, 1);
+      ctx.fillRect(this.width - w, this.height - 1 - y, w, 1);
+    }
   }
 
   // Ribbed Agro-Tray & Beveled Container Rim
