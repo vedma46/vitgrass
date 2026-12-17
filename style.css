@@ -433,7 +433,7 @@ html, body {
 
 .carousel-bottom-card {
   position: absolute !important;
-  bottom: 70px;
+  bottom: 86px;
   left: 50%;
   transform: translateX(-50%);
   width: 88%;
@@ -806,7 +806,7 @@ html, body {
   transition: all 0.15s ease;
 }
 
-.nav-btn svg {
+.nav-btn > svg {
   display: block;
   transform: translateY(-3px);
   filter: drop-shadow(2px 2px 0 #000);
@@ -816,11 +816,11 @@ html, body {
   color: var(--accent-lime);
 }
 
-.nav-btn.active svg {
+.nav-btn.active > svg {
   filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 4px rgba(153, 229, 80, 0.3));
 }
 
-.nav-btn:active svg {
+.nav-btn:active > svg {
   transform: translateY(1px);
 }
 
