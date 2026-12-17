@@ -1,4 +1,47 @@
 /* Pixel-Art Touch Grass Style - Portrait 9:16, Slanted Typography, Living Shimmering UI */
+
+/* Press Start 2P — bundled locally (OFL): reliable in Telegram WebView & offline */
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/ps2p-cyrillic-ext.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/ps2p-cyrillic.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/ps2p-greek.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/ps2p-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/ps2p-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --bg-dark: #09100a;
   --panel-bg: #141f17;
@@ -24,6 +67,11 @@
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Kill the default smooth rounded focus ring — pixel UI has its own states */
+*:focus, *:focus-visible {
+  outline: none !important;
 }
 
 /* All buttons and inputs strictly use the pixel font */
@@ -363,9 +411,8 @@ html, body {
 .screen-frame[class*="living-ui-"] .prompt-box::after {
   content: '';
   position: absolute;
-  inset: -3px;
+  inset: 0; /* inside the element — clip-path would cut an outer ring */
   padding: 3px;
-  border-radius: inherit;
   pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -926,15 +973,40 @@ html, body {
   --ui-shadow-pressed: 1px 1px 0 var(--shadow-hard);
 }
 
-/* --- Rounded corners (for variety, containers stay chunky & square) --- */
-.counter-badge { border-radius: 4px; }
-.icon-btn { border-radius: 5px; }
-.pixel-btn, .close-modal-btn, .start-btn { border-radius: 6px; }
-.exchange-card, .upgrade-card, .skin-card, .carousel-bottom-card { border-radius: 7px; }
-.zen-quote, .carousel-arrow-btn, .nav-btn { border-radius: 8px; }
-.nav-home-icon { border-radius: 9px; }
-.tab-btn { border-radius: 7px 7px 0 0; }
-.prompt-box, .soon-box { border-radius: 4px; }
+/* --- Pixel-stepped chamfered corners (TRUE pixel art — no anti-aliased arcs) ---
+   clip-path polygons cut corners in hard 2px steps, matching the internal
+   180x320 pixel grid feel. */
+:root {
+  /* Chunky visible pixel-steps: 8px chamfer in 2px steps */
+  --pxcut-s: polygon(
+    0 8px, 2px 8px, 2px 6px, 4px 6px, 4px 4px, 6px 4px, 6px 2px, 8px 2px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 2px, calc(100% - 6px) 2px, calc(100% - 6px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 6px, calc(100% - 2px) 6px, calc(100% - 2px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 2px) calc(100% - 8px), calc(100% - 2px) calc(100% - 6px), calc(100% - 4px) calc(100% - 6px), calc(100% - 4px) calc(100% - 4px), calc(100% - 6px) calc(100% - 4px), calc(100% - 6px) calc(100% - 2px), calc(100% - 8px) calc(100% - 2px), calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 2px), 6px calc(100% - 2px), 6px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 6px), 2px calc(100% - 6px), 2px calc(100% - 8px), 0 calc(100% - 8px));
+  /* Extra-chunky: 14px chamfer in ~3.5px steps */
+  --pxcut-m: polygon(
+    0 14px, 4px 14px, 4px 10px, 7px 10px, 7px 7px, 10px 7px, 10px 4px, 14px 4px, 14px 0,
+    calc(100% - 14px) 0, calc(100% - 14px) 4px, calc(100% - 10px) 4px, calc(100% - 10px) 7px, calc(100% - 7px) 7px, calc(100% - 7px) 10px, calc(100% - 4px) 10px, calc(100% - 4px) 14px, 100% 14px,
+    100% calc(100% - 14px), calc(100% - 4px) calc(100% - 14px), calc(100% - 4px) calc(100% - 10px), calc(100% - 7px) calc(100% - 10px), calc(100% - 7px) calc(100% - 7px), calc(100% - 10px) calc(100% - 7px), calc(100% - 10px) calc(100% - 4px), calc(100% - 14px) calc(100% - 4px), calc(100% - 14px) 100%,
+    14px 100%, 14px calc(100% - 4px), 10px calc(100% - 4px), 10px calc(100% - 7px), 7px calc(100% - 7px), 7px calc(100% - 10px), 4px calc(100% - 10px), 4px calc(100% - 14px), 0 calc(100% - 14px));
+}
+
+.counter-badge, .icon-btn, .pixel-btn, .close-modal-btn, .start-btn, .nav-btn {
+  clip-path: var(--pxcut-s);
+}
+.exchange-card, .upgrade-card, .skin-card, .carousel-bottom-card,
+.zen-quote, .carousel-arrow-btn, .nav-home-icon, .prompt-box, .soon-box {
+  clip-path: var(--pxcut-m);
+}
+.tab-btn {
+  clip-path: polygon(
+    0 8px, 2px 8px, 2px 6px, 4px 6px, 4px 4px, 6px 4px, 6px 2px, 8px 2px, 8px 0,
+    calc(100% - 8px) 0, calc(100% - 8px) 2px, calc(100% - 6px) 2px, calc(100% - 6px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 6px, calc(100% - 2px) 6px, calc(100% - 2px) 8px, 100% 8px,
+    100% 100%, 0 100%);
+}
+
+/* soon-screen close X is absolutely positioned — glint rule must not override */
+.screen-frame[class*="living-ui-"] .soon-close { position: absolute; }
 
 /* --- One black hard shadow under every chrome element --- */
 .pixel-btn { box-shadow: var(--ui-shadow); }

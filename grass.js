@@ -677,7 +677,7 @@ class PixelWheatgrassTray {
   drawCornerCaps() {
     const ctx = this.ctx;
     const cols = this.getThemeColors();
-    const cap = [11, 9, 7, 5, 3, 2];
+    const cap = [18, 16, 14, 12, 10, 8, 6, 5, 4, 3, 2, 1];
     ctx.fillStyle = cols.facadeDark;
     for (let y = 0; y < cap.length; y++) {
       const w = cap[y];
@@ -706,15 +706,20 @@ class PixelWheatgrassTray {
     ctx.fillRect(1, ty + 1, this.width - 2, 1);
     ctx.fillRect(1, ty + 1, 1, by - ty - 2);
 
-    // Rounded outer corners: stepped pixel arc, restoring soil over the rim
+    // Rounded outer corners: stepped pixel arc. Top corners expose the soil
+    // bed; bottom corners must stay dark plastic (facade), never soil.
     if (this.baseTexture) {
       const arc = [7, 4, 2, 1, 1];
       for (let y = 0; y < arc.length; y++) {
         const w = arc[y];
         ctx.drawImage(this.baseTexture, 0, ty + y, w, 1, 0, ty + y, w, 1);
         ctx.drawImage(this.baseTexture, this.width - w, ty + y, w, 1, this.width - w, ty + y, w, 1);
-        ctx.drawImage(this.baseTexture, 0, by - 1 - y, w, 1, 0, by - 1 - y, w, 1);
-        ctx.drawImage(this.baseTexture, this.width - w, by - 1 - y, w, 1, this.width - w, by - 1 - y, w, 1);
+      }
+      ctx.fillStyle = cols.facadeDark;
+      for (let y = 0; y < arc.length; y++) {
+        const w = arc[y];
+        ctx.fillRect(0, by - 1 - y, w, 1);
+        ctx.fillRect(this.width - w, by - 1 - y, w, 1);
       }
     }
 
