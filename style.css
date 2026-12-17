@@ -411,7 +411,7 @@ html, body {
 .screen-frame[class*="living-ui-"] .prompt-box::after {
   content: '';
   position: absolute;
-  inset: 0; /* inside the element — clip-path would cut an outer ring */
+  inset: -3px;
   padding: 3px;
   pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -971,38 +971,6 @@ html, body {
   --accent-red: #e04a3a;
   --ui-shadow: 3px 3px 0 var(--shadow-hard);
   --ui-shadow-pressed: 1px 1px 0 var(--shadow-hard);
-}
-
-/* --- Pixel-stepped chamfered corners (TRUE pixel art — no anti-aliased arcs) ---
-   clip-path polygons cut corners in hard 2px steps, matching the internal
-   180x320 pixel grid feel. */
-:root {
-  /* Chunky visible pixel-steps: 8px chamfer in 2px steps */
-  --pxcut-s: polygon(
-    0 8px, 2px 8px, 2px 6px, 4px 6px, 4px 4px, 6px 4px, 6px 2px, 8px 2px, 8px 0,
-    calc(100% - 8px) 0, calc(100% - 8px) 2px, calc(100% - 6px) 2px, calc(100% - 6px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 6px, calc(100% - 2px) 6px, calc(100% - 2px) 8px, 100% 8px,
-    100% calc(100% - 8px), calc(100% - 2px) calc(100% - 8px), calc(100% - 2px) calc(100% - 6px), calc(100% - 4px) calc(100% - 6px), calc(100% - 4px) calc(100% - 4px), calc(100% - 6px) calc(100% - 4px), calc(100% - 6px) calc(100% - 2px), calc(100% - 8px) calc(100% - 2px), calc(100% - 8px) 100%,
-    8px 100%, 8px calc(100% - 2px), 6px calc(100% - 2px), 6px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 6px), 2px calc(100% - 6px), 2px calc(100% - 8px), 0 calc(100% - 8px));
-  /* Extra-chunky: 14px chamfer in ~3.5px steps */
-  --pxcut-m: polygon(
-    0 14px, 4px 14px, 4px 10px, 7px 10px, 7px 7px, 10px 7px, 10px 4px, 14px 4px, 14px 0,
-    calc(100% - 14px) 0, calc(100% - 14px) 4px, calc(100% - 10px) 4px, calc(100% - 10px) 7px, calc(100% - 7px) 7px, calc(100% - 7px) 10px, calc(100% - 4px) 10px, calc(100% - 4px) 14px, 100% 14px,
-    100% calc(100% - 14px), calc(100% - 4px) calc(100% - 14px), calc(100% - 4px) calc(100% - 10px), calc(100% - 7px) calc(100% - 10px), calc(100% - 7px) calc(100% - 7px), calc(100% - 10px) calc(100% - 7px), calc(100% - 10px) calc(100% - 4px), calc(100% - 14px) calc(100% - 4px), calc(100% - 14px) 100%,
-    14px 100%, 14px calc(100% - 4px), 10px calc(100% - 4px), 10px calc(100% - 7px), 7px calc(100% - 7px), 7px calc(100% - 10px), 4px calc(100% - 10px), 4px calc(100% - 14px), 0 calc(100% - 14px));
-}
-
-.counter-badge, .icon-btn, .pixel-btn, .close-modal-btn, .start-btn, .nav-btn {
-  clip-path: var(--pxcut-s);
-}
-.exchange-card, .upgrade-card, .skin-card, .carousel-bottom-card,
-.zen-quote, .carousel-arrow-btn, .nav-home-icon, .prompt-box, .soon-box {
-  clip-path: var(--pxcut-m);
-}
-.tab-btn {
-  clip-path: polygon(
-    0 8px, 2px 8px, 2px 6px, 4px 6px, 4px 4px, 6px 4px, 6px 2px, 8px 2px, 8px 0,
-    calc(100% - 8px) 0, calc(100% - 8px) 2px, calc(100% - 6px) 2px, calc(100% - 6px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 6px, calc(100% - 2px) 6px, calc(100% - 2px) 8px, 100% 8px,
-    100% 100%, 0 100%);
 }
 
 /* soon-screen close X is absolutely positioned — glint rule must not override */
