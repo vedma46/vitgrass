@@ -768,6 +768,7 @@ html, body {
 .prompt-title {
   font-size: 15px;
   letter-spacing: 2px;
+  line-height: 1.9;
   color: var(--accent-lime);
   text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
 }
