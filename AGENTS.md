@@ -52,3 +52,7 @@
 - Zero external image or audio asset dependencies (all graphics procedural or pixel SVG, all sounds Web Audio API).
 - High performance: 60-120 FPS spatial grid for collision detection.
 - Persistence: `localStorage` saves points, coins, upgrades, unlocked tray skins, equipped tray skin, and living UI skin.
+
+## 5. Butterfly Visitor
+- Раз в ~минуту (45–75с) над газоном порхает пиксельная бабочка с белой обводкой: 7 палитр, 4 характера полёта (flitter/drifter/jitter/percher — последний садится отдохнуть).
+- Тап по бабочке → +1 монета, вспышка искр, хрустальный перезвон, она улетает вверх.

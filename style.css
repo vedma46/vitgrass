@@ -132,6 +132,9 @@ html, body {
   display: flex;
   gap: 6px;
   pointer-events: auto;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .counter-badge {
@@ -145,7 +148,15 @@ html, body {
   align-items: center;
   gap: 6px;
   overflow: hidden;
+  flex-shrink: 1;
+  min-width: 42px;
   transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.badge-num {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Fixed badge widths: counter never stretches as the number grows */
@@ -290,64 +301,64 @@ html, body {
   to { --glint-a: 360deg; }
 }
 
-/* Shared ring geometry for all living-UI elements */
-.screen-frame.living-ui-emerald .counter-badge,
-.screen-frame.living-ui-emerald .icon-btn,
-.screen-frame.living-ui-emerald .pixel-btn,
-.screen-frame.living-ui-emerald .pixel-modal,
-.screen-frame.living-ui-emerald .carousel-bottom-card,
-.screen-frame.living-ui-emerald .zen-quote,
-.screen-frame.living-ui-emerald .exchange-card,
-.screen-frame.living-ui-emerald .upgrade-card,
-.screen-frame.living-ui-emerald .skin-card,
-.screen-frame.living-ui-gold .counter-badge,
-.screen-frame.living-ui-gold .icon-btn,
-.screen-frame.living-ui-gold .pixel-btn,
-.screen-frame.living-ui-gold .pixel-modal,
-.screen-frame.living-ui-gold .carousel-bottom-card,
-.screen-frame.living-ui-gold .zen-quote,
-.screen-frame.living-ui-gold .exchange-card,
-.screen-frame.living-ui-gold .upgrade-card,
-.screen-frame.living-ui-gold .skin-card,
-.screen-frame.living-ui-aurora .counter-badge,
-.screen-frame.living-ui-aurora .icon-btn,
-.screen-frame.living-ui-aurora .pixel-btn,
-.screen-frame.living-ui-aurora .pixel-modal,
-.screen-frame.living-ui-aurora .carousel-bottom-card,
-.screen-frame.living-ui-aurora .zen-quote,
-.screen-frame.living-ui-aurora .exchange-card,
-.screen-frame.living-ui-aurora .upgrade-card,
-.screen-frame.living-ui-aurora .skin-card {
-  position: relative;
+/* ==========================================================
+   LIVING SHIMMERING UI SKINS — paid metallic glint orbits.
+   Skin palettes live in CSS vars so EVERY UI element is covered.
+   ========================================================== */
+.screen-frame.living-ui-emerald {
+  --living-skin-border: #25502e;
+  --living-glint: #25502e 0deg, #25502e 285deg,
+    #57a047 300deg, #cdf29a 322deg, #57a047 342deg, #25502e 360deg;
+}
+.screen-frame.living-ui-gold {
+  --living-skin-border: #5a4220;
+  --living-glint: #5a4220 0deg, #5a4220 285deg,
+    #b08430 300deg, #ffe98c 322deg, #b08430 342deg, #5a4220 360deg;
+}
+.screen-frame.living-ui-aurora {
+  --living-skin-border: #2a3c4e;
+  --living-glint: #2a3c4e 0deg,
+    #3f7fa8 18deg, #9be8fa 40deg, #3f7fa8 60deg,
+    #2a3c4e 80deg, #2a3c4e 200deg,
+    #8a4a9e 218deg, #f49ae8 240deg, #8a4a9e 260deg,
+    #2a3c4e 280deg, #2a3c4e 360deg;
 }
 
-.screen-frame.living-ui-emerald .counter-badge::after,
-.screen-frame.living-ui-emerald .icon-btn::after,
-.screen-frame.living-ui-emerald .pixel-btn::after,
-.screen-frame.living-ui-emerald .pixel-modal::after,
-.screen-frame.living-ui-emerald .carousel-bottom-card::after,
-.screen-frame.living-ui-emerald .zen-quote::after,
-.screen-frame.living-ui-emerald .exchange-card::after,
-.screen-frame.living-ui-emerald .upgrade-card::after,
-.screen-frame.living-ui-emerald .skin-card::after,
-.screen-frame.living-ui-gold .counter-badge::after,
-.screen-frame.living-ui-gold .icon-btn::after,
-.screen-frame.living-ui-gold .pixel-btn::after,
-.screen-frame.living-ui-gold .pixel-modal::after,
-.screen-frame.living-ui-gold .carousel-bottom-card::after,
-.screen-frame.living-ui-gold .zen-quote::after,
-.screen-frame.living-ui-gold .exchange-card::after,
-.screen-frame.living-ui-gold .upgrade-card::after,
-.screen-frame.living-ui-gold .skin-card::after,
-.screen-frame.living-ui-aurora .counter-badge::after,
-.screen-frame.living-ui-aurora .icon-btn::after,
-.screen-frame.living-ui-aurora .pixel-btn::after,
-.screen-frame.living-ui-aurora .pixel-modal::after,
-.screen-frame.living-ui-aurora .carousel-bottom-card::after,
-.screen-frame.living-ui-aurora .zen-quote::after,
-.screen-frame.living-ui-aurora .exchange-card::after,
-.screen-frame.living-ui-aurora .upgrade-card::after,
-.screen-frame.living-ui-aurora .skin-card::after {
+/* Every chrome element gets the orbiting glint ring */
+.screen-frame[class*="living-ui-"] .counter-badge,
+.screen-frame[class*="living-ui-"] .icon-btn,
+.screen-frame[class*="living-ui-"] .pixel-btn,
+.screen-frame[class*="living-ui-"] .pixel-modal,
+.screen-frame[class*="living-ui-"] .carousel-bottom-card,
+.screen-frame[class*="living-ui-"] .zen-quote,
+.screen-frame[class*="living-ui-"] .exchange-card,
+.screen-frame[class*="living-ui-"] .upgrade-card,
+.screen-frame[class*="living-ui-"] .skin-card,
+.screen-frame[class*="living-ui-"] .tab-btn,
+.screen-frame[class*="living-ui-"] .nav-btn,
+.screen-frame[class*="living-ui-"] .nav-home-icon,
+.screen-frame[class*="living-ui-"] .close-modal-btn,
+.screen-frame[class*="living-ui-"] .carousel-arrow-btn,
+.screen-frame[class*="living-ui-"] .prompt-box {
+  position: relative;
+  border-color: var(--living-skin-border) !important;
+}
+
+.screen-frame[class*="living-ui-"] .counter-badge::after,
+.screen-frame[class*="living-ui-"] .icon-btn::after,
+.screen-frame[class*="living-ui-"] .pixel-btn::after,
+.screen-frame[class*="living-ui-"] .pixel-modal::after,
+.screen-frame[class*="living-ui-"] .carousel-bottom-card::after,
+.screen-frame[class*="living-ui-"] .zen-quote::after,
+.screen-frame[class*="living-ui-"] .exchange-card::after,
+.screen-frame[class*="living-ui-"] .upgrade-card::after,
+.screen-frame[class*="living-ui-"] .skin-card::after,
+.screen-frame[class*="living-ui-"] .tab-btn::after,
+.screen-frame[class*="living-ui-"] .nav-btn::after,
+.screen-frame[class*="living-ui-"] .nav-home-icon::after,
+.screen-frame[class*="living-ui-"] .close-modal-btn::after,
+.screen-frame[class*="living-ui-"] .carousel-arrow-btn::after,
+.screen-frame[class*="living-ui-"] .prompt-box::after {
   content: '';
   position: absolute;
   inset: -3px;
@@ -357,91 +368,8 @@ html, body {
   -webkit-mask-composite: xor;
           mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
           mask-composite: exclude;
+  background: conic-gradient(from var(--glint-a), var(--living-glint));
   animation: glintOrbit 7s steps(56) infinite;
-}
-
-/* Style 1: Emerald Shimmer (Изумрудный хром) */
-.screen-frame.living-ui-emerald .counter-badge,
-.screen-frame.living-ui-emerald .icon-btn,
-.screen-frame.living-ui-emerald .pixel-btn,
-.screen-frame.living-ui-emerald .pixel-modal,
-.screen-frame.living-ui-emerald .carousel-bottom-card,
-.screen-frame.living-ui-emerald .zen-quote,
-.screen-frame.living-ui-emerald .exchange-card,
-.screen-frame.living-ui-emerald .upgrade-card,
-.screen-frame.living-ui-emerald .skin-card {
-  border-color: #25502e !important;
-}
-
-.screen-frame.living-ui-emerald .counter-badge::after,
-.screen-frame.living-ui-emerald .icon-btn::after,
-.screen-frame.living-ui-emerald .pixel-btn::after,
-.screen-frame.living-ui-emerald .pixel-modal::after,
-.screen-frame.living-ui-emerald .carousel-bottom-card::after,
-.screen-frame.living-ui-emerald .zen-quote::after,
-.screen-frame.living-ui-emerald .exchange-card::after,
-.screen-frame.living-ui-emerald .upgrade-card::after,
-.screen-frame.living-ui-emerald .skin-card::after {
-  background: conic-gradient(from var(--glint-a),
-    #25502e 0deg, #25502e 285deg,
-    #57a047 300deg, #cdf29a 322deg, #57a047 342deg, #25502e 360deg);
-}
-
-/* Style 2: Golden Sunbeam (Тёплая бронза) */
-.screen-frame.living-ui-gold .counter-badge,
-.screen-frame.living-ui-gold .icon-btn,
-.screen-frame.living-ui-gold .pixel-btn,
-.screen-frame.living-ui-gold .pixel-modal,
-.screen-frame.living-ui-gold .carousel-bottom-card,
-.screen-frame.living-ui-gold .zen-quote,
-.screen-frame.living-ui-gold .exchange-card,
-.screen-frame.living-ui-gold .upgrade-card,
-.screen-frame.living-ui-gold .skin-card {
-  border-color: #5a4220 !important;
-}
-
-.screen-frame.living-ui-gold .counter-badge::after,
-.screen-frame.living-ui-gold .icon-btn::after,
-.screen-frame.living-ui-gold .pixel-btn::after,
-.screen-frame.living-ui-gold .pixel-modal::after,
-.screen-frame.living-ui-gold .carousel-bottom-card::after,
-.screen-frame.living-ui-gold .zen-quote::after,
-.screen-frame.living-ui-gold .exchange-card::after,
-.screen-frame.living-ui-gold .upgrade-card::after,
-.screen-frame.living-ui-gold .skin-card::after {
-  background: conic-gradient(from var(--glint-a),
-    #5a4220 0deg, #5a4220 285deg,
-    #b08430 300deg, #ffe98c 322deg, #b08430 342deg, #5a4220 360deg);
-}
-
-/* Style 3: Astral Aurora (Два блика: циан и маджента) */
-.screen-frame.living-ui-aurora .counter-badge,
-.screen-frame.living-ui-aurora .icon-btn,
-.screen-frame.living-ui-aurora .pixel-btn,
-.screen-frame.living-ui-aurora .pixel-modal,
-.screen-frame.living-ui-aurora .carousel-bottom-card,
-.screen-frame.living-ui-aurora .zen-quote,
-.screen-frame.living-ui-aurora .exchange-card,
-.screen-frame.living-ui-aurora .upgrade-card,
-.screen-frame.living-ui-aurora .skin-card {
-  border-color: #2a3c4e !important;
-}
-
-.screen-frame.living-ui-aurora .counter-badge::after,
-.screen-frame.living-ui-aurora .icon-btn::after,
-.screen-frame.living-ui-aurora .pixel-btn::after,
-.screen-frame.living-ui-aurora .pixel-modal::after,
-.screen-frame.living-ui-aurora .carousel-bottom-card::after,
-.screen-frame.living-ui-aurora .zen-quote::after,
-.screen-frame.living-ui-aurora .exchange-card::after,
-.screen-frame.living-ui-aurora .upgrade-card::after,
-.screen-frame.living-ui-aurora .skin-card::after {
-  background: conic-gradient(from var(--glint-a),
-    #2a3c4e 0deg,
-    #3f7fa8 18deg, #9be8fa 40deg, #3f7fa8 60deg,
-    #2a3c4e 80deg, #2a3c4e 200deg,
-    #8a4a9e 218deg, #f49ae8 240deg, #8a4a9e 260deg,
-    #2a3c4e 280deg, #2a3c4e 360deg);
 }
 
 /* ==========================================================

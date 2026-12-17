@@ -270,6 +270,14 @@ class TouchGrassApp {
         this.handleBottomTrayTap();
       }
 
+      // Pixel butterfly catch: tap it for a coin
+      if (this.field.tryCatchButterfly(coords.x, coords.y)) {
+        this.coins++;
+        this.audio.playGemChime?.();
+        this.audio.triggerHapticPulse?.(1.2);
+        this.showToast('🦋 +1 МОНЕТА!');
+      }
+
       this.activePointers.set(pointerId, { x: coords.x, y: coords.y });
       this.field.interactAt(coords.x, coords.y, 2, -1, isTouch);
       this.points = this.field.touchCount;
@@ -679,7 +687,7 @@ class TouchGrassApp {
         btn.classList.add('active');
 
         const tab = btn.dataset.tab;
-        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('#shop-modal .tab-pane').forEach(p => p.classList.remove('active'));
         document.getElementById(`pane-${tab}`)?.classList.add('active');
 
         if (tab === 'upgrades') this.renderUpgradesTab();

@@ -37,6 +37,10 @@ class PixelWheatgrassTray {
     this.dewDrops = [];
     this.sparkles = [];
 
+    // Rare pixel butterfly visitor (~once a minute, tap it for a coin)
+    this.butterfly = null;
+    this.butterflyTimer = 22 + Math.random() * 18;
+
     // Pre-rendered static soil carpet
     this.baseTexture = null;
 
@@ -418,8 +422,175 @@ class PixelWheatgrassTray {
     });
   }
 
+  // Rare pixel butterfly visitor — flutters over the lawn, tap it for a coin.
+  // Always a random color & flight character: flitter / drifter / jitter / percher.
+  spawnButterfly() {
+    const palettes = [
+      { wing: '#f37922', accent: '#2b1100', body: '#202020' }, // monarch
+      { wing: '#5fcde4', accent: '#1a3c8e', body: '#101c30' }, // blue morpho
+      { wing: '#a860f0', accent: '#5a2c8e', body: '#1c1226' }, // violet
+      { wing: '#f49ae8', accent: '#b03a92', body: '#2a1420' }, // pink
+      { wing: '#fbf236', accent: '#c78a20', body: '#202010' }, // sulphur
+      { wing: '#e04a3a', accent: '#7a1c14', body: '#1a0d0d' }, // red admiral
+      { wing: '#8df0c0', accent: '#2e8a5e', body: '#101c16' }, // mint
+    ];
+    const cfg = {
+      flitter: { speed: 50, bob: 2.2, flapSpeed: 26, retarget: 10, perchChance: 0,    leash: 1e9 },
+      drifter: { speed: 22, bob: 1.2, flapSpeed: 14, retarget: 14, perchChance: 0.15, leash: 1e9 },
+      jitter:  { speed: 72, bob: 0.5, flapSpeed: 34, retarget: 5,  perchChance: 0,    leash: 42 },
+      percher: { speed: 34, bob: 1.6, flapSpeed: 18, retarget: 12, perchChance: 0.55, leash: 1e9 },
+    };
+    const characters = Object.keys(cfg);
+    const character = characters[Math.floor(Math.random() * characters.length)];
+    const p = palettes[Math.floor(Math.random() * palettes.length)];
+    const fromLeft = Math.random() < 0.5;
+    this.butterfly = {
+      x: fromLeft ? -8 : this.width + 8,
+      y: this.trayTop + 20 + Math.random() * (this.trayBottom - this.trayTop - 50),
+      vx: 0, vy: 0,
+      tx: 0, ty: 0,
+      flap: Math.random() * Math.PI * 2,
+      phase: Math.random() * Math.PI * 2,
+      state: 'fly', // fly | sit | leave
+      life: 16 + Math.random() * 8,
+      sitTimer: 0,
+      character, ...p, ...cfg[character],
+    };
+    this.retargetButterfly(this.butterfly);
+  }
+
+  retargetButterfly(bf) {
+    let tx, ty, tries = 0;
+    do {
+      tx = 16 + Math.random() * (this.width - 32);
+      ty = this.trayTop + 12 + Math.random() * (this.trayBottom - this.trayTop - 26);
+    } while (Math.hypot(tx - bf.x, ty - bf.y) > bf.leash && ++tries < 8);
+    bf.tx = tx;
+    bf.ty = ty;
+  }
+
+  updateButterfly(dt) {
+    this.butterflyTimer -= dt;
+    if (!this.butterfly && this.butterflyTimer <= 0) {
+      this.spawnButterfly();
+    }
+    const bf = this.butterfly;
+    if (!bf) return;
+
+    bf.flap += dt * bf.flapSpeed;
+    bf.phase += dt;
+    bf.life -= dt;
+
+    if (bf.state === 'sit') {
+      bf.sitTimer -= dt;
+      if (bf.sitTimer <= 0) {
+        bf.state = 'fly';
+        this.retargetButterfly(bf);
+      }
+    } else {
+      const steer = bf.state === 'leave' ? 4 : 2.2;
+      bf.vx += (bf.tx - bf.x) * steer * dt;
+      bf.vy += (bf.ty - bf.y) * steer * dt;
+      const sp = Math.hypot(bf.vx, bf.vy) || 1;
+      const max = bf.state === 'leave' ? 90 : bf.speed;
+      if (sp > max) {
+        bf.vx = (bf.vx / sp) * max;
+        bf.vy = (bf.vy / sp) * max;
+      }
+      bf.x += bf.vx * dt;
+      bf.y += bf.vy * dt + Math.sin(bf.phase * 9) * bf.bob * 8 * dt;
+    }
+
+    if (bf.state === 'fly' && Math.hypot(bf.tx - bf.x, bf.ty - bf.y) < bf.retarget) {
+      if (Math.random() < bf.perchChance) {
+        bf.state = 'sit';
+        bf.sitTimer = 2 + Math.random() * 3;
+        bf.vx = 0;
+        bf.vy = 0;
+      } else {
+        this.retargetButterfly(bf);
+      }
+    }
+
+    if (bf.state !== 'leave' && bf.life <= 0) {
+      bf.state = 'leave';
+      bf.tx = bf.x;
+      bf.ty = this.trayTop - 30;
+    }
+    if (bf.state === 'leave' && bf.y < this.trayTop - 16) {
+      this.butterfly = null;
+      this.butterflyTimer = 45 + Math.random() * 30; // ~once a minute
+    }
+  }
+
+  // Tap check — catches the butterfly, burst of sparkles, it flees upward
+  tryCatchButterfly(x, y) {
+    const bf = this.butterfly;
+    if (!bf || bf.state === 'leave' || this.carouselActive || this.isLocked) return false;
+    if (Math.hypot(x - bf.x, y - bf.y) > 12) return false;
+    for (let i = 0; i < 8; i++) {
+      this.spawnSparkle(bf.x, bf.y, (Math.random() - 0.5) * 3, -1 - Math.random() * 2,
+        i % 2 ? bf.wing : '#ffffff');
+    }
+    bf.state = 'leave';
+    bf.tx = bf.x;
+    bf.ty = this.trayTop - 30;
+    return true;
+  }
+
+  // Tiny pixel butterfly: 1px white outline, colored flapping wings, dark body
+  drawButterfly() {
+    const bf = this.butterfly;
+    if (!bf) return;
+    const ctx = this.ctx;
+    const bx = Math.round(bf.x);
+    const by = Math.round(bf.y);
+
+    // Wing openness: flapping in flight, folded narrow while perched
+    const open = bf.state === 'sit'
+      ? 0.32 + 0.08 * Math.sin(bf.flap * 0.4)
+      : 0.25 + 0.75 * Math.abs(Math.sin(bf.flap));
+
+    const cells = new Map(); // "x,y" -> color
+    const put = (x, y, c) => cells.set(`${x},${y}`, c);
+
+    // Wing row spec [dy, dMin, dMax] — forewing wide on top, hindwing smaller below
+    for (const [dy, dMin, dMax] of [[-3, 2, 5], [-2, 1, 5], [-1, 1, 5], [0, 1, 5], [1, 1, 4], [2, 1, 3], [3, 2, 3]]) {
+      for (let d = dMin; d <= dMax; d++) {
+        const od = Math.max(1, Math.round(d * open));
+        const c = d >= 4 ? bf.accent : bf.wing;
+        put(bx - 1 - od, by + dy, c);
+        put(bx + 2 + od, by + dy, c);
+      }
+    }
+    // Body (2px wide) + antenna tips
+    for (let y = -3; y <= 2; y++) {
+      put(bx, by + y, bf.body);
+      put(bx + 1, by + y, bf.body);
+    }
+    put(bx - 1, by - 4, bf.body);
+    put(bx + 2, by - 4, bf.body);
+
+    // 1px white outline = every non-colored 4-neighbor of a colored cell
+    ctx.fillStyle = '#ffffff';
+    for (const k of cells.keys()) {
+      const [x, y] = k.split(',').map(Number);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        if (!cells.has(`${x + dx},${y + dy}`)) {
+          ctx.fillRect(x + dx, y + dy, 1, 1);
+        }
+      }
+    }
+    for (const [k, c] of cells) {
+      const [x, y] = k.split(',').map(Number);
+      ctx.fillStyle = c;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+
   update(dt = 0.016) {
     this.time += dt;
+    this.updateButterfly(dt);
 
     const windAngle = 0.8;
     const windSpeed = this.time * 2.0;
@@ -493,6 +664,9 @@ class PixelWheatgrassTray {
 
     // 5. Morning Dew Sparkles
     this.drawDewSparkles();
+
+    // 6. Wandering Butterfly Visitor (topmost — flies above the lawn)
+    this.drawButterfly();
   }
 
   // Ribbed Agro-Tray & Beveled Container Rim
