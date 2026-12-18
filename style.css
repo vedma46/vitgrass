@@ -263,6 +263,21 @@ html, body {
 .badge-icon {
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.coin-ico, .gem-ico, .points-ico {
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px;
+  min-height: 10px;
+  flex-shrink: 0;
+  vertical-align: -1px;
+  display: inline-block;
+  shape-rendering: crispEdges;
 }
 
 .badge-num {
@@ -385,7 +400,7 @@ html, body {
 .screen-frame[class*="living-ui-"] .exchange-card,
 .screen-frame[class*="living-ui-"] .upgrade-card,
 .screen-frame[class*="living-ui-"] .skin-card,
-.screen-frame[class*="living-ui-"] .nav-home-icon,
+.screen-frame[class*="living-ui-"] .nav-indicator,
 .screen-frame[class*="living-ui-"] .close-modal-btn,
 .screen-frame[class*="living-ui-"] .prompt-box {
   position: relative;
@@ -405,7 +420,7 @@ html, body {
 .screen-frame[class*="living-ui-"] .exchange-card::after,
 .screen-frame[class*="living-ui-"] .upgrade-card::after,
 .screen-frame[class*="living-ui-"] .skin-card::after,
-.screen-frame[class*="living-ui-"] .nav-home-icon::after,
+.screen-frame[class*="living-ui-"] .nav-indicator::after,
 .screen-frame[class*="living-ui-"] .close-modal-btn::after,
 .screen-frame[class*="living-ui-"] .carousel-arrow-btn::after,
 .screen-frame[class*="living-ui-"] .prompt-box::after {
@@ -508,22 +523,6 @@ html, body {
   color: var(--accent-lime);
 }
 
-.skin-card-close {
-  background: transparent;
-  border: 0;
-  color: var(--text-muted);
-  font-size: 14px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px;
-}
-
-.skin-card-close:hover {
-  color: #ff5555;
-}
-
 .skin-card-sub {
   font-size: 6px;
   line-height: 1.5;
@@ -589,21 +588,32 @@ html, body {
 }
 
 .close-modal-btn {
-  background: #24382c;
-  border: 2px solid var(--border-color);
-  color: var(--text-main);
-  font-size: 14px;
+  background: #3a2222;
+  border: 2px solid #7a3030;
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
   cursor: pointer;
-  padding: 6px 10px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: var(--ui-shadow);
+  transition: background 0.12s, border-color 0.12s, transform 0.1s;
+  flex-shrink: 0;
 }
 
 .close-modal-btn:hover {
   background: #ac3232;
   border-color: #ff5555;
   color: #ffffff;
+}
+
+.close-modal-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: var(--ui-shadow-pressed);
 }
 
 /* Tabs */
@@ -817,23 +827,46 @@ html, body {
 }
 
 /* ==========================================================
-   BOTTOM NAVIGATION BAR (Arch Hero / Instagram style)
+   BOTTOM NAVIGATION BAR — uniform icons, sliding selection frame
    ========================================================== */
 .bottom-nav {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
+  height: 52px;
   z-index: 250;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
+  align-items: stretch;
+  justify-content: space-between;
   background: #0d1710;
   border-top: 3px solid #22412b;
-  padding: 6px 4px 8px;
+  padding: 4px;
   background-image: repeating-conic-gradient(rgba(153, 229, 80, 0.05) 0% 25%, transparent 0% 50%);
   background-size: 4px 4px;
 }
+
+/* Sliding pixel selection indicator frame enclosing active tab (icon + text) */
+.nav-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 5);
+  border: 2px solid var(--accent-lime);
+  background: rgba(153, 229, 80, 0.12);
+  box-shadow: 2px 2px 0 var(--shadow-hard);
+  pointer-events: none;
+  z-index: 2;
+  transform: translateX(200%); /* Defaults to home (index 2) */
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), border-color 0.2s, background-color 0.2s;
+}
+
+.bottom-nav[data-active="nav-skins"] .nav-indicator { border-color: var(--accent-green); background: rgba(106, 190, 48, 0.15); }
+.bottom-nav[data-active="nav-shop"] .nav-indicator { border-color: var(--accent-gold); background: rgba(251, 242, 54, 0.15); }
+.bottom-nav[data-active="nav-home"] .nav-indicator { border-color: var(--accent-lime); background: rgba(153, 229, 80, 0.18); }
+.bottom-nav[data-active="nav-time"] .nav-indicator { border-color: var(--accent-blue); background: rgba(95, 205, 228, 0.15); }
+.bottom-nav[data-active="nav-soon"] .nav-indicator { border-color: var(--accent-violet); background: rgba(168, 96, 240, 0.15); }
 
 .nav-btn {
   flex: 1;
@@ -844,56 +877,29 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 4px 0 2px;
+  gap: 2px;
+  padding: 2px 0;
   cursor: pointer;
   font-size: 7px;
   letter-spacing: 0.8px;
   text-align: center;
   text-shadow: 2px 2px 0 #000, 1px 1px 0 rgba(0, 0, 0, 0.85);
-  transition: all 0.15s ease;
+  transition: color 0.15s ease;
+  position: relative;
+  z-index: 3;
 }
 
-.nav-btn > svg {
+.nav-btn svg {
   display: block;
-  transform: translateY(-3px);
   filter: drop-shadow(2px 2px 0 #000);
 }
 
 .nav-btn.active {
-  color: var(--accent-lime);
+  color: #ffffff;
 }
 
-.nav-btn.active > svg {
-  filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 4px rgba(153, 229, 80, 0.3));
-}
-
-.nav-btn:active > svg {
+.nav-btn:active svg {
   transform: translateY(1px);
-}
-
-/* Central Large Button: Isometric Grow Tray */
-.nav-home {
-  flex: 1.25;
-}
-
-.nav-home-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 48px;
-  margin-top: -22px;
-  background: #14261a;
-  border: 3px solid var(--accent-green);
-  box-shadow: 3px 3px 0 var(--shadow-hard);
-  transition: all 0.15s ease;
-}
-
-.nav-home.active .nav-home-icon {
-  border-color: var(--accent-lime);
-  background: #1b3524;
-  box-shadow: 4px 4px 0 var(--shadow-hard);
 }
 
 /* ==========================================================
@@ -985,7 +991,6 @@ html, body {
 .prompt-box { box-shadow: inset 0 0 0 2px #0a120c, var(--ui-shadow), 0 0 25px rgba(106, 190, 48, 0.25); }
 .start-btn { box-shadow: inset 0 0 0 1px #0a120c, var(--ui-shadow); }
 .start-btn:active { box-shadow: inset 0 0 0 1px #0a120c, var(--ui-shadow-pressed); }
-.nav-home.active .nav-home-icon { box-shadow: var(--ui-shadow); }
 .close-modal-btn { box-shadow: var(--ui-shadow); }
 .close-modal-btn:active { transform: translate(1px, 1px); box-shadow: var(--ui-shadow-pressed); }
 

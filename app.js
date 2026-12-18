@@ -417,8 +417,20 @@ class TouchGrassApp {
 
   // ===== Bottom Navigation =====
   setNavActive(id) {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(id)?.classList.add('active');
+    const nav = document.querySelector('.bottom-nav');
+    const btns = Array.from(document.querySelectorAll('.nav-btn'));
+    btns.forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.add('active');
+    const idx = btns.indexOf(btn);
+    const ind = document.getElementById('nav-indicator');
+    if (ind && idx >= 0) {
+      ind.style.transform = `translateX(${idx * 100}%)`;
+    }
+    if (nav) {
+      nav.dataset.active = id;
+    }
   }
 
   setThemeOfDay(theme) {
@@ -483,6 +495,7 @@ class TouchGrassApp {
     });
     document.getElementById('settings-close-btn')?.addEventListener('click', goHome);
     document.getElementById('soon-close-btn')?.addEventListener('click', goHome);
+    this.setNavActive('nav-home');
   }
 
   // Time-of-day carousel (бесплатное переключение День / Закат / Ночь)

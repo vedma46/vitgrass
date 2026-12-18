@@ -86,22 +86,22 @@ class PixelAudioManager {
     }
   }
 
-  // Realistic foliage friction graph (dual-filtered acoustic model)
+  // Realistic foliage friction graph (soft velvety grass whisper, no windy hiss)
   initLeafFrictionGraph() {
     this.leafSource = this.ctx.createBufferSource();
     this.leafSource.buffer = this.leafNoiseBuffer;
     this.leafSource.loop = true;
 
-    // Resonant acoustic body of leaves brushing against skin (450Hz - 850Hz)
+    // Warm, earthy acoustic body of dense soft grass brushing against skin (320Hz - 620Hz)
     this.leafBandpass = this.ctx.createBiquadFilter();
     this.leafBandpass.type = 'bandpass';
-    this.leafBandpass.frequency.value = 580;
-    this.leafBandpass.Q.value = 1.4;
+    this.leafBandpass.frequency.value = 460;
+    this.leafBandpass.Q.value = 1.1;
 
-    // Lowpass removes any digital hiss, keeping soft organic grass whisper
+    // Steep lowpass completely cuts windy "ВШШШ" hiss, leaving pure organic velvet rustle
     this.leafLowpass = this.ctx.createBiquadFilter();
     this.leafLowpass.type = 'lowpass';
-    this.leafLowpass.frequency.value = 1100;
+    this.leafLowpass.frequency.value = 720;
 
     this.leafGain = this.ctx.createGain();
     this.leafGain.gain.value = 0.0;
@@ -114,97 +114,98 @@ class PixelAudioManager {
     this.leafSource.start(0);
   }
 
-  // Redesigned from scratch: Organic Grass Rustle ("ТРРР-ВШШШ")
+  // Soft organic grass rustle — velvety, intimate, realistic 8-bit foliage texture
   triggerRustle(intensity = 0.5, speed = 1.0, isTouch = false) {
     if (!this.isUnlocked || !this.sfxEnabled || !this.ctx) return;
     const now = this.ctx.currentTime;
 
-    const clamped = Math.max(0.1, Math.min(1.4, intensity));
-    const normalizedSpeed = Math.max(0.2, Math.min(2.5, speed));
+    const clamped = Math.max(0.1, Math.min(1.2, intensity));
+    const normalizedSpeed = Math.max(0.2, Math.min(2.2, speed));
 
-    // Unique friction profiles per skin
+    // Warm, mellow friction profiles per microgreen type
     const profiles = {
-      wheatgrass: { base: 480, mult: 280, q: 1.4 },
-      sunflower:  { base: 380, mult: 220, q: 1.2 }, // Round, soft, fleshy leaves
-      wheat:      { base: 680, mult: 360, q: 2.1 }, // Dry, crispy, crunchy grain stalks
-      broccoli:   { base: 540, mult: 290, q: 2.3 }, // Tight, crisp micro-rosettes
-      alfalfa:    { base: 740, mult: 320, q: 1.1 }, // Silky, airy, delicate whisper
-      radish:     { base: 460, mult: 340, q: 2.6 }  // Punchy, snappy, crunchy stems
+      wheatgrass: { base: 380, mult: 160, q: 1.1 },
+      sunflower:  { base: 320, mult: 130, q: 0.9 }, // Fleshy, round, extra-soft cotyledons
+      wheat:      { base: 480, mult: 190, q: 1.4 }, // Golden dry grain whisper
+      broccoli:   { base: 420, mult: 160, q: 1.3 }, // Crisp velvety micro-rosettes
+      alfalfa:    { base: 440, mult: 170, q: 1.0 }, // Silky, airy whisper
+      radish:     { base: 390, mult: 180, q: 1.5 }  // Tender crisp stems
     };
     const prof = profiles[this.currentSkin] || profiles.wheatgrass;
 
-    const targetFreq = Math.min(1250, prof.base + normalizedSpeed * prof.mult);
-    const targetGain = Math.min(0.55, clamped * 0.38);
+    const targetFreq = Math.min(780, prof.base + normalizedSpeed * prof.mult);
+    const targetGain = Math.min(0.28, clamped * 0.22);
 
     this.leafBandpass.Q.value = prof.q;
 
-    // Smooth acoustic envelope
+    // Velvety acoustic envelope
     this.leafBandpass.frequency.cancelScheduledValues(now);
     this.leafBandpass.frequency.setValueAtTime(this.leafBandpass.frequency.value, now);
-    this.leafBandpass.frequency.linearRampToValueAtTime(targetFreq, now + 0.035);
-    this.leafBandpass.frequency.exponentialRampToValueAtTime(420, now + 0.22);
+    this.leafBandpass.frequency.linearRampToValueAtTime(targetFreq, now + 0.04);
+    this.leafBandpass.frequency.exponentialRampToValueAtTime(340, now + 0.24);
 
     this.leafGain.gain.cancelScheduledValues(now);
-    this.leafGain.gain.setValueAtTime(Math.max(0.001, this.leafGain.gain.value), now);
-    this.leafGain.gain.linearRampToValueAtTime(targetGain, now + 0.03);
+    this.leafGain.gain.setValueAtTime(Math.max(0.0005, this.leafGain.gain.value), now);
+    this.leafGain.gain.linearRampToValueAtTime(targetGain, now + 0.035);
     this.leafGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
 
-    // Physical elastic blade plucks: individual stems flicking past fingers ("ТРР-ТРР")
-    if (now - this.lastStemPluckTime > 0.045) {
+    // Supple elastic blade micro-flicks: soft 8-bit triangle taps (gentle organic fingertips feel)
+    if (now - this.lastStemPluckTime > 0.055) {
       this.playStemFlick(now, clamped, normalizedSpeed);
       this.lastStemPluckTime = now;
     }
 
-    // Mobile touchscreen tactile vibration: authentic micro-ticks
+    // Strengthened touchscreen haptic feedback
     if (isTouch) {
       this.triggerHapticPulse(normalizedSpeed);
     }
   }
 
-  // Realistic stem flick / snap as individual wheatgrass blades release
+  // Soft 8-bit blade micro-flick as supple stems brush past fingertips
   playStemFlick(time, intensity, speed) {
-    const plucks = Math.min(3, 1 + Math.floor(speed * 0.7));
+    const plucks = Math.min(2, 1 + Math.floor(speed * 0.6));
 
     for (let i = 0; i < plucks; i++) {
-      const t = time + i * 0.032;
+      const t = time + i * 0.036;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
 
-      // Soft woody/elastic transient (160Hz dropping to 60Hz in 14ms)
+      // Mellow, rounded 8-bit low-frequency transient (90Hz dropping to 45Hz in 12ms)
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(120 + Math.random() * 60, t);
-      osc.frequency.exponentialRampToValueAtTime(50, t + 0.016);
+      osc.frequency.setValueAtTime(80 + Math.random() * 35, t);
+      osc.frequency.exponentialRampToValueAtTime(42, t + 0.014);
 
-      const vol = Math.min(0.12, intensity * 0.075);
+      const vol = Math.min(0.065, intensity * 0.045);
       gain.gain.setValueAtTime(vol, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.014);
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
       osc.start(t);
-      osc.stop(t + 0.022);
+      osc.stop(t + 0.016);
     }
   }
 
-  // Tactile micro-haptic vibration (поддерживает iPhone в Telegram через Taptic Engine и Android через Vibration API)
+  // Strengthened tactile haptic vibration (Medium/Heavy Taptic Engine on iPhone, firm 18-24ms buzz on Android)
   triggerHapticPulse(speed) {
     const now = performance.now();
     if (now - this.lastVibrateTime < 45) return;
     this.lastVibrateTime = now;
 
-    // 1. Telegram WebApp HapticFeedback (нативно работает на iPhone через Taptic Engine!)
+    // 1. Telegram WebApp HapticFeedback (усилен с 'light' до 'medium'/'heavy' нативного Taptic Engine)
     if (window.Telegram?.WebApp?.HapticFeedback) {
       try {
-        window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+        const style = speed > 1.2 ? 'heavy' : 'medium';
+        window.Telegram.WebApp.HapticFeedback.impactOccurred(style);
         return;
       } catch (e) {}
     }
 
-    // 2. Стандартный Web Vibration API (Android Chrome, Firefox)
+    // 2. Стандартный Web Vibration API (усилен до 18-24ms для ощутимого тактильного отклика)
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       try {
-        navigator.vibrate(8);
+        navigator.vibrate(speed > 1.2 ? 24 : 18);
         return;
       } catch (e) {}
     }

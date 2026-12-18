@@ -21,7 +21,7 @@
           <div class="currency-group">
             <div class="counter-badge" id="touch-counter" title="Очки травы (трать на живой интерфейс или жми сок)">
               <span class="badge-icon">
-                <svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="2" y="8" width="2" height="6"/><rect x="5" y="5" width="2" height="9"/><rect x="8" y="7" width="2" height="7"/><rect x="11" y="9" width="2" height="5"/></g><g fill="#6abe30"><rect x="2" y="13" width="12" height="2"/></g></svg>
+                <svg viewBox="0 0 16 16" width="10" height="10" class="points-ico" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#99e550"><rect x="2" y="8" width="2" height="6"/><rect x="5" y="5" width="2" height="9"/><rect x="8" y="7" width="2" height="7"/><rect x="11" y="9" width="2" height="5"/></g><g fill="#6abe30"><rect x="2" y="13" width="12" height="2"/></g></svg>
               </span>
               <span class="badge-num" id="counter-val">0</span>
             </div>
@@ -74,7 +74,7 @@
         <div class="carousel-bottom-card" id="tray-skin-card">
           <div class="skin-card-header">
             <div class="skin-card-title" id="tray-skin-title">КЛАССИЧЕСКИЙ ВИТГРАСС</div>
-            <button class="skin-card-close" id="tray-skin-close" title="Закрыть режим скинов"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="4"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg></button>
+            <button class="close-modal-btn" id="tray-skin-close" title="Закрыть режим скинов"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="4"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg></button>
           </div>
           <div class="skin-card-sub" id="tray-skin-desc">Сочные ростки пшеницы в темном дубовом подносе</div>
           <div class="skin-card-action">
@@ -198,7 +198,7 @@
         <div class="carousel-bottom-card" id="time-card">
           <div class="skin-card-header">
             <div class="skin-card-title" id="time-card-title">ДЕНЬ</div>
-            <button class="skin-card-close" id="time-close" title="Закрыть"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="4"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg></button>
+            <button class="close-modal-btn" id="time-close" title="Закрыть"><svg viewBox="0 0 16 16" width="11" height="11" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="4"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg></button>
           </div>
           <div class="skin-card-sub" id="time-card-desc">Тёплый солнечный свет, золотой фон</div>
           <div class="skin-card-action">
@@ -258,8 +258,9 @@
         </div>
       </div>
 
-      <!-- Bottom Navigation Bar (Arch Hero / Instagram style) -->
-      <nav class="bottom-nav">
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav" data-active="nav-home">
+        <div class="nav-indicator" id="nav-indicator"></div>
         <button class="nav-btn" id="nav-skins" title="Скины лотков (подсолнух, брокколи, редис...)">
           <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="4" y="2" width="2" height="4"/><rect x="10" y="2" width="2" height="4"/><rect x="7" y="1" width="2" height="5"/></g><g fill="#df7126"><rect x="2" y="7" width="12" height="7"/><rect x="1" y="6" width="14" height="2"/></g><g fill="#fbf236"><rect x="4" y="9" width="8" height="2"/></g></svg>
           <span>ЛОТКИ</span>
@@ -268,8 +269,8 @@
           <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="1" y="3" width="3" height="2"/><rect x="4" y="5" width="10" height="5"/><rect x="3" y="10" width="10" height="2"/><rect x="4" y="12" width="2" height="2"/><rect x="10" y="12" width="2" height="2"/></g><g fill="#ffffff"><rect x="6" y="6" width="2" height="2"/><rect x="9" y="6" width="2" height="2"/></g></svg>
           <span>МАГАЗИН</span>
         </button>
-        <button class="nav-btn nav-home active" id="nav-home" title="Главный экран — потрогать траву">
-          <span class="nav-home-icon"><svg viewBox="0 0 24 24" width="38" height="38" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="7" y="2" width="2" height="6"/><rect x="11" y="1" width="2" height="7"/><rect x="15" y="2" width="2" height="6"/><rect x="5" y="4" width="1" height="4"/><rect x="18" y="4" width="1" height="4"/></g><g fill="#6abe30"><rect x="4" y="8" width="16" height="3"/></g><g fill="#df7126"><rect x="5" y="11" width="14" height="3"/><rect x="7" y="14" width="10" height="3"/><rect x="9" y="17" width="6" height="2"/></g><g fill="#fbf236"><rect x="8" y="9" width="8" height="1"/></g></svg></span>
+        <button class="nav-btn active" id="nav-home" title="Главный экран — потрогать траву">
+          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="5" y="1" width="2" height="5"/><rect x="7" y="0" width="2" height="6"/><rect x="9" y="1" width="2" height="5"/><rect x="3" y="2" width="2" height="4"/><rect x="11" y="2" width="2" height="4"/></g><g fill="#6abe30"><rect x="2" y="5" width="12" height="2"/></g><g fill="#df7126"><rect x="3" y="7" width="10" height="2"/><rect x="4" y="9" width="8" height="3"/><rect x="5" y="12" width="6" height="2"/></g><g fill="#fbf236"><rect x="5" y="6" width="6" height="1"/></g></svg>
           <span>ТРОГАТЬ</span>
         </button>
         <button class="nav-btn" id="nav-time" title="Смена времени суток (День / Закат / Ночь)">
