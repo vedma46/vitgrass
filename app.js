@@ -438,8 +438,7 @@ class TouchGrassApp {
     this.field.setTheme(theme);
     this.audio.setNight(theme === 'night');
     this.saveState();
-    const el = document.getElementById('nav-time-icon');
-    if (el) el.innerHTML = this.timeIcons[theme] || this.timeIcons.day;
+    // In new UI, sun icon remains persistent as requested by user
   }
 
   closeAllScreens(except) {

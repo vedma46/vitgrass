@@ -44,7 +44,7 @@
           <div class="header-actions">
             <!-- Settings gear: звук, музыка, бонус монет, сброс -->
             <button class="icon-btn" id="settings-btn" title="Настройки">
-              <svg viewBox="0 0 16 16" width="14" height="14" style="shape-rendering:crispEdges"><g fill="#e8f5e9"><rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/><rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="5" y="5" width="6" height="6"/></g><g fill="#141f17"><rect x="7" y="7" width="2" height="2"/></g></svg>
+              <img src="assets/ui/icon_settings.png" class="settings-ico-img" alt="Настройки" />
             </button>
           </div>
         </div>
@@ -59,17 +59,8 @@
 
       <!-- Tray Skins Carousel Mode (треугольные стрелки по бокам, карточка выбора снизу) -->
       <div class="tray-carousel-overlay hidden" id="tray-carousel">
-        <button class="carousel-arrow-btn left" id="tray-prev-btn" title="Предыдущий лоток">
-          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges">
-            <g fill="#99e550"><rect x="8" y="2" width="2" height="12"/><rect x="6" y="4" width="2" height="8"/><rect x="4" y="6" width="2" height="4"/><rect x="2" y="7" width="2" height="2"/></g>
-          </svg>
-        </button>
-
-        <button class="carousel-arrow-btn right" id="tray-next-btn" title="Следующий лоток">
-          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges">
-            <g fill="#99e550"><rect x="6" y="2" width="2" height="12"/><rect x="8" y="4" width="2" height="8"/><rect x="10" y="6" width="2" height="4"/><rect x="12" y="7" width="2" height="2"/></g>
-          </svg>
-        </button>
+        <button class="carousel-arrow-btn left" id="tray-prev-btn" title="Предыдущий лоток"></button>
+        <button class="carousel-arrow-btn right" id="tray-next-btn" title="Следующий лоток"></button>
 
         <div class="carousel-bottom-card" id="tray-skin-card">
           <div class="skin-card-header">
@@ -189,12 +180,8 @@
 
       <!-- Time-of-day Carousel Screen (стрелками бесплатно меняется день, закат, ночь) -->
       <div class="tray-carousel-overlay hidden" id="time-carousel">
-        <button class="carousel-arrow-btn left" id="time-prev-btn" title="Предыдущее время суток">
-          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="8" y="2" width="2" height="12"/><rect x="6" y="4" width="2" height="8"/><rect x="4" y="6" width="2" height="4"/><rect x="2" y="7" width="2" height="2"/></g></svg>
-        </button>
-        <button class="carousel-arrow-btn right" id="time-next-btn" title="Следующее время суток">
-          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="6" y="2" width="2" height="12"/><rect x="8" y="4" width="2" height="8"/><rect x="10" y="6" width="2" height="4"/><rect x="12" y="7" width="2" height="2"/></g></svg>
-        </button>
+        <button class="carousel-arrow-btn left" id="time-prev-btn" title="Предыдущее время суток"></button>
+        <button class="carousel-arrow-btn right" id="time-next-btn" title="Следующее время суток"></button>
         <div class="carousel-bottom-card" id="time-card">
           <div class="skin-card-header">
             <div class="skin-card-title" id="time-card-title">ДЕНЬ</div>
@@ -262,23 +249,23 @@
       <nav class="bottom-nav" data-active="nav-home">
         <div class="nav-indicator" id="nav-indicator"></div>
         <button class="nav-btn" id="nav-skins" title="Скины лотков (подсолнух, брокколи, редис...)">
-          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="4" y="2" width="2" height="4"/><rect x="10" y="2" width="2" height="4"/><rect x="7" y="1" width="2" height="5"/></g><g fill="#df7126"><rect x="2" y="7" width="12" height="7"/><rect x="1" y="6" width="14" height="2"/></g><g fill="#fbf236"><rect x="4" y="9" width="8" height="2"/></g></svg>
+          <img src="assets/ui/nav_lots.png" class="nav-icon-img" alt="" />
           <span>ЛОТКИ</span>
         </button>
         <button class="nav-btn" id="nav-shop" title="Витграсс-Центр: сок, апгрейды, живой UI">
-          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="1" y="3" width="3" height="2"/><rect x="4" y="5" width="10" height="5"/><rect x="3" y="10" width="10" height="2"/><rect x="4" y="12" width="2" height="2"/><rect x="10" y="12" width="2" height="2"/></g><g fill="#ffffff"><rect x="6" y="6" width="2" height="2"/><rect x="9" y="6" width="2" height="2"/></g></svg>
+          <img src="assets/ui/nav_shop.png" class="nav-icon-img" alt="" />
           <span>МАГАЗИН</span>
         </button>
         <button class="nav-btn active" id="nav-home" title="Главный экран — потрогать траву">
-          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#99e550"><rect x="5" y="1" width="2" height="5"/><rect x="7" y="0" width="2" height="6"/><rect x="9" y="1" width="2" height="5"/><rect x="3" y="2" width="2" height="4"/><rect x="11" y="2" width="2" height="4"/></g><g fill="#6abe30"><rect x="2" y="5" width="12" height="2"/></g><g fill="#df7126"><rect x="3" y="7" width="10" height="2"/><rect x="4" y="9" width="8" height="3"/><rect x="5" y="12" width="6" height="2"/></g><g fill="#fbf236"><rect x="5" y="6" width="6" height="1"/></g></svg>
+          <img src="assets/ui/nav_touch.png" class="nav-icon-img" alt="" />
           <span>ТРОГАТЬ</span>
         </button>
         <button class="nav-btn" id="nav-time" title="Смена времени суток (День / Закат / Ночь)">
-          <span id="nav-time-icon"><svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#fbf236"><rect x="6" y="1" width="4" height="2"/><rect x="6" y="13" width="4" height="2"/><rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="5" y="5" width="6" height="6"/></g></svg></span>
+          <span id="nav-time-icon"><img src="assets/ui/nav_sun.png" class="nav-icon-img" alt="" /></span>
           <span>НЕБО</span>
         </button>
         <button class="nav-btn" id="nav-soon" title="Скоро в игре">
-          <svg viewBox="0 0 16 16" width="22" height="22" style="shape-rendering:crispEdges"><g fill="#8a9b8e"><rect x="5" y="1" width="6" height="2"/><rect x="10" y="3" width="2" height="3"/><rect x="7" y="6" width="3" height="2"/><rect x="7" y="10" width="3" height="3"/></g></svg>
+          <img src="assets/ui/nav_soon.png" class="nav-icon-img" alt="" />
           <span>СКОРО</span>
         </button>
       </nav>
