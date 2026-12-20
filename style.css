@@ -190,18 +190,7 @@ html, body {
   width: auto;
 }
 
-/* Black podlozhka strip from PSD (x copy layer): fills frame interiors AND
-   doubles as the 1px drop shadow — sits 1px below the badge row */
-.header-top::before {
-  content: '';
-  position: absolute;
-  top: calc(var(--px) * 1);
-  left: 0;
-  right: 0;
-  height: calc(var(--px) * 14);
-  background: #000000;
-  z-index: -1;
-}
+/* Badge interiors are baked dark into the frame sprites — no strip needed */
 
 .currency-group {
   display: flex;
@@ -218,6 +207,7 @@ html, body {
   background-size: 100% 100%;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  filter: drop-shadow(0 var(--px) 0 #000);
   box-shadow: none;
   padding: 0 calc(var(--px) * 5) calc(var(--px) * 1) calc(var(--px) * 4);
   display: flex;
@@ -354,8 +344,8 @@ html, body {
   min-height: calc(var(--px) * 28);
   background: transparent;
   border-style: solid;
-  border-width: calc(var(--px) * 4);
-  border-image: url('assets/ui/zen_quote_frame.png') 4 repeat;
+  border-width: calc(var(--px) * 6);
+  border-image: url('assets/ui/9slice_zen.png') 6 fill repeat;
   filter: drop-shadow(0 var(--px) 0 #000);
   box-shadow: none;
   padding: calc(var(--px) * 3) calc(var(--px) * 7);
@@ -369,16 +359,6 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-/* Soft dark inner plate so the quote stays readable over bright grass —
-   inset 4px so it never pokes through the stepped frame corners */
-.zen-quote::before {
-  content: '';
-  position: absolute;
-  inset: calc(var(--px) * 4);
-  background: rgba(8, 14, 10, 0.5);
-  z-index: -1;
 }
 
 /* ==========================================================
@@ -997,6 +977,11 @@ html, body {
 
 .nav-btn.active {
   color: #ffffff;
+}
+
+/* PSD: nav shows icons only — text labels hidden */
+.nav-btn > span:not(#nav-time-icon) {
+  display: none;
 }
 
 .nav-btn:active .nav-icon-img {
