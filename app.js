@@ -3,7 +3,7 @@
 
 // Единые пиксельные SVG-иконки (монета и трава одинаковые везде по игре)
 const ICO_COIN = '<svg viewBox="0 0 16 16" width="10" height="10" class="coin-ico" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#fbf236"><rect x="4" y="2" width="8" height="12"/><rect x="2" y="4" width="12" height="8"/></g><g fill="#8a6f30"><rect x="6" y="5" width="4" height="6"/><rect x="7" y="6" width="2" height="4"/></g></svg>';
-const ICO_HERB = '<svg viewBox="0 0 16 16" width="10" height="10" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#99e550"><rect x="2" y="8" width="2" height="6"/><rect x="5" y="5" width="2" height="9"/><rect x="8" y="7" width="2" height="7"/><rect x="11" y="9" width="2" height="5"/></g><g fill="#6abe30"><rect x="2" y="13" width="12" height="2"/></g></svg>';
+const ICO_HERB = '<svg viewBox="0 0 16 16" width="10" height="10" class="points-ico" style="shape-rendering:crispEdges;vertical-align:-1px"><g fill="#99e550"><rect x="2" y="8" width="2" height="6"/><rect x="5" y="5" width="2" height="9"/><rect x="8" y="7" width="2" height="7"/><rect x="11" y="9" width="2" height="5"/></g><g fill="#6abe30"><rect x="2" y="13" width="12" height="2"/></g></svg>';
 
 class TouchGrassApp {
   constructor() {

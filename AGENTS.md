@@ -3,7 +3,7 @@
 ## 1. Vision & Core Philosophy
 - **Core Mechanic**: Meditative, chill top-down wheatgrass tray simulation. The primary joy is the physical tactile feel of brushing/swiping through thousands of elastic pixel-art grass blades with crunchy retro audio and soothing ambiance.
 - **Perspective**: Frontal top-down view (вид строго сверху на поднос с сочным зеленым витграссом).
-- **Art Style**: True Pixel Art (180×320 internal canvas resolution, scaled crisp with `image-rendering: pixelated; crisp-edges`). All icons are custom pixel-art SVGs (no emojis). Slanted pixel typography (`Press Start 2P` with dynamic forward slant for that sharp retro arcade edge).
+- **Art Style**: True Pixel Art (180×320 internal canvas resolution, scaled crisp with `image-rendering: pixelated; crisp-edges`). UI sprites come from `assets.psd` in `assets/ui/` (1 sprite px = 1 world px). Typography: `ThinPixel7` bitmap-style font (Press Start 2P kept as fallback only).
 
 ## 2. Economy & Closed-Loop Systems
 - **Balance philosophy**: прогрессия намеренно вязкая — покупки должны ощущаться ценными достижениями, а не раздаваться на старте. Кнопка «+333 монет» в настройках — дев-чит для тестов, не трогать.
@@ -46,10 +46,44 @@
   - Short, light micro-ticks (`navigator.vibrate([10])` throttled to ~70ms) delivering a subtle ~20% tactile tick.
 
 ## 4. Technical Constraints & UI Architecture
-- Canvas: 180×320 internal pixel resolution in 9:16 portrait ratio (`image-rendering: pixelated; crisp-edges`).
-- Navigation: Fixed bottom menu bar (`ЛОТКИ`, `МАГАЗИН`, `ТРАВА`, `НЕБО`, `СКОРО`) permanently accessible over all screens.
+
+### 4.1. World-pixel grid — THE MOST IMPORTANT RULE
+- Canvas: **180×320 internal world pixels**, 9:16 portrait, upscaled with `image-rendering: pixelated`.
+- **ALL DOM UI lives on the same world-pixel grid via `--px`**: `.screen-frame` has
+  `container-type: inline-size` and `--px: calc(100cqw / 180)` — so `1 world px = var(--px)`
+  equals exactly one canvas pixel on screen, at ANY viewport size.
+- **Every size/offset/font-size/padding/gap in UI CSS must be `calc(var(--px) * N)`** with N = pixels
+  in the PSD file (`assets.psd`, 180×320). Raw `px` is forbidden inside `.screen-frame`
+  (allowed only outside the world: `.screen-frame`'s own wooden rim, `.arcade-cabinet` padding,
+  and the living-ui glint ring which is intentionally left as-is).
+- Sprites from `assets/ui/` are authored **1 sprite px = 1 world px**: display a `22×12` asset at
+  `calc(var(--px) * 22)` wide (`height:auto`) or as `background-size: 100% 100%` on an element sized
+  in `--px`. Never show them at natural CSS size — that renders half scale.
+- Stepped pixel corners: PSD frames are **2px outlines** with a 2-step corner cut
+  (cut 4px at rows 0-1, 2px at rows 2-3). As `border-image` they slice at **4** and render with
+  `border-width: calc(var(--px) * 4)`. Solid panels/buttons slice at **6** (`9slice_*`, 14×14) with
+  `border-width: calc(var(--px) * 6)` and the `fill` keyword.
+- **NEVER set `background-color` / `background:` on an element that uses `border-image`** —
+  a rectangular background bleeds visibly into the transparent stepped corners
+  ("подложка выступает из-под рамок"). If a colored fill is needed, BAKE it into a new PNG slice
+  (PIL script) and switch `border-image-source`. Existing variants:
+  `9slice_dark_panel`, `9slice_green_btn`, `9slice_gold_btn`, `9slice_blue_btn`, `9slice_red_btn`,
+  `9slice_violet_panel` (all 14×14, slice 6). Baked fixed-size frames: `btn_settings.png`,
+  `btn_close.png` (14×14), `top_*_frame.png` (badges), `zen_quote_frame.png` (124×28),
+  `start_popup_frame.png` (138×161), `start_touch_button.png` (76×24).
+- The header's black "podlozhka" strip (PSD layer `x copy`, 170×14) is implemented as
+  `.header-top::before` with `z-index: -1` — it fills the transparent badge interiors AND acts as
+  their 1px drop shadow, exactly like the PSD. Badges themselves must NOT carry their own
+  `drop-shadow` filter (double shadow).
+- Every icon/btn has a built-in 1px black bottom shadow: `filter: drop-shadow(0 var(--px) 0 #000)`
+  (PSD draws it as a real pixel row).
+- Font: `ThinPixel7` (fonts/thin_pixel-7.ttf), `--pixel-font`. Sizes in world px (~8-12).
+
+### 4.2. Other constraints
+- Navigation: Fixed bottom menu bar (`ЛОТКИ`, `МАГАЗИН`, `ТРОГАТЬ`, `НЕБО`, `СКОРО`), height
+  `calc(var(--px) * 34)`, sliding `.nav-indicator` frame (36×34 PSD sprite, 20% width, translateX steps).
 - Smoothness: Normalized physics damping (`dt * 60`) and sub-stepping input interpolation for buttery 120Hz iPhone ProMotion feel across all devices and PC monitors.
-- Zero external image or audio asset dependencies (all graphics procedural or pixel SVG, all sounds Web Audio API).
+- Zero external image or audio asset dependencies beyond `assets/ui/` PNGs + `fonts/` (all sounds Web Audio API).
 - High performance: 60-120 FPS spatial grid for collision detection.
 - Persistence: `localStorage` saves points, coins, upgrades, unlocked tray skins, equipped tray skin, and living UI skin.
 
